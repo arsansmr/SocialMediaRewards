@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>SocialMediaRewards</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+  <meta name="theme-color" content="#5e35b1" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo">SMR</div>
+        <div>
+          <h1>SocialMediaRewards</h1>
+          <p>اپلیکیشن پاداش اجتماعی حرفه‌ای</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="install-app" class="secondary hidden">نصب اپ</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="nav-button active" data-page="welcome">خوش آمدید</button>
+      <button class="nav-button" data-page="dashboard">داشبورد</button>
+      <button class="nav-button" data-page="tasks">وظایف</button>
+      <button class="nav-button" data-page="gifts">جوایز</button>
+      <button class="nav-button" data-page="invite">دعوت</button>
+      <button class="nav-button" data-page="profile">پروفایل</button>
+    </nav>
+
+    <section class="hero-card" data-page="welcome" id="welcome-card">
+      <div>
+        <h2>سلام! به دنیای پاداش‌های واقعی خوش آمدید</h2>
+        <p>با SocialMediaRewards می‌توانید امتیاز جمع کنید، وظایف روزانه را انجام دهید و جوایز واقعی را بازخرید کنید.</p>
+        <div class="button-row hero-actions">
+          <button id="get-started" class="primary">شروع کنید</button>
+          <button class="secondary" data-page="dashboard">ببینید داشبورد</button>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <section class="card download-card">
+        <h2>دانلود و نصب اپلیکیشن</h2>
+        <p>برای اجرای اپلیکیشن روی موبایل، سرور را در سیستم خود اجرا کنید و سپس از مرورگر موبایل این آدرس را باز کنید:</p>
+        <pre id="download-url">http://127.0.0.1:8000/</pre>
+        <p class="small-note">اگر می‌خواهید از موبایل واقعی استفاده کنید، آدرس را با IP کامپیوتر خود در شبکه جایگزین کنید.</p>
+      </section>
+
+      <section class="card" id="login-card" data-page="welcome">
+        <h2>ورود یا ثبت‌نام</h2>
+        <label for="user-id">شناسه کاربر</label>
+        <input id="user-id" type="number" placeholder="مثلاً 12345" />
+        <label for="referrer-code">کد معرف (اختیاری)</label>
+        <input id="referrer-code" type="text" placeholder="مثلاً SMR-AB12CD34" />
+        <div class="button-row">
+          <button id="load-profile">بارگذاری پروفایل</button>
+          <button id="register-user" class="secondary">ثبت‌نام</button>
+        </div>
+      </section>
+
+      <section class="card hidden page-panel" id="profile-card" data-page="dashboard profile">
+        <h2>پروفایل شما</h2>
+        <div class="profile-grid">
+          <div>کد دعوت:</div><div id="profile-code">-</div>
+          <div>کپی کد:</div><div><button id="copy-code" class="secondary small">کپی</button></div>
+          <div>موجودی:</div><div id="profile-balance">-</div>
+          <div>دعوت‌های موفق:</div><div id="profile-referrals">-</div>
+          <div>زبان:</div><div id="profile-language">-</div>
+          <div>ثبت‌شده توسط:</div><div id="profile-referred">-</div>
+        </div>
+        <button id="refresh-profile" class="secondary">بارگذاری مجدد</button>
+      </section>
+
+      <section class="card hidden page-panel" id="stats-card" data-page="dashboard">
+        <h2>امتیازها و آمار</h2>
+        <div class="stats-grid">
+          <div>امتیاز کل:</div><div id="stats-today">-</div>
+          <div>7 روز گذشته:</div><div id="stats-week">-</div>
+          <div>30 روز گذشته:</div><div id="stats-month">-</div>
+          <div>بالاترین تراکنش:</div><div id="stats-highest">-</div>
+        </div>
+      </section>
+
+      <section class="card hidden page-panel" id="tasks-card" data-page="tasks">
+        <h2>لیست کارهای روزانه</h2>
+        <div class="task-category-row">
+          <div class="task-category">Follow</div>
+          <div class="task-category">Like</div>
+          <div class="task-category">Share</div>
+        </div>
+        <div id="tasks-list" class="tasks-list">در حال بارگذاری...</div>
+      </section>
+
+      <section class="card hidden page-panel" id="gifts-card" data-page="gifts">
+        <h2>جوایز قابل بازخرید</h2>
+        <div class="gift-grid">
+          <article class="gift-card">
+            <div class="gift-icon">P</div>
+            <h3>PayPal</h3>
+            <p>بازخرید امتیاز به کیف پول PayPal.</p>
+            <span>650 SMR</span>
+            <button disabled>به زودی</button>
+          </article>
+          <article class="gift-card">
+            <div class="gift-icon">A</div>
+            <h3>Amazon</h3>
+            <p>کارت هدیه Amazon برای خرید آنلاین.</p>
+            <span>750 SMR</span>
+            <button disabled>به زودی</button>
+          </article>
+          <article class="gift-card">
+            <div class="gift-icon">N</div>
+            <h3>Netflix</h3>
+            <p>اشتراک Netflix را با امتیاز بازخرید کنید.</p>
+            <span>900 SMR</span>
+            <button disabled>به زودی</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="card hidden page-panel" id="invite-card" data-page="invite">
+        <h2>سیستم ریفرال</h2>
+        <p>با دعوت دوستان، امتیاز بیشتری کسب کنید.</p>
+        <div class="invite-box">
+          <div class="invite-code" id="invite-link">کد دعوت شما: <span id="invite-code-text">-</span></div>
+          <button id="copy-invite-code" class="secondary small">کپی کد</button>
+        </div>
+        <p class="small-note">لینک دعوت خود را با دوستان ارسال کنید تا ۳ SMR برای هر دعوت موفق دریافت کنید.</p>
+      </section>
+
+      <section class="card hidden page-panel" id="history-card" data-page="profile">
+        <h2>تاریخچه فعالیت</h2>
+        <div id="history-list" class="history-list">برای مشاهده تاریخچه، پروفایل را بارگذاری کنید.</div>
+      </section>
+    </main>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

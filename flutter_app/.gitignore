@@ -1,0 +1,21 @@
+# Flutter/Dart specific
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+ios/Pods/
+**/Generated.xcconfig
+
+# IntelliJ
+*.iml
+.idea/
+
+# VS Code
+.vscode/
+
+# Misc
+*.log
+*.lock

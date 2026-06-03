@@ -1,0 +1,21 @@
+{
+  "name": "SocialMediaRewards",
+  "short_name": "SMRewards",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#100d28",
+  "theme_color": "#5e35b1",
+  "description": "اپ حرفه‌ای پاداش اجتماعی برای مدیریت وظایف و موجودی",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192.png?text=SMR",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512.png?text=SMR",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

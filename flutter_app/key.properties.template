@@ -1,0 +1,5 @@
+# Template key.properties - replace values or let CI generate
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=appkey
+storeFile=key.jks

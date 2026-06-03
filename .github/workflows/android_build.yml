@@ -1,0 +1,55 @@
+name: Android Release Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+
+      - name: Install deps
+        run: |
+          cd flutter_app
+          flutter pub get
+
+      - name: Generate keystore (if not provided)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd flutter_app
+          chmod +x ../scripts/generate_keystore.sh
+          ../scripts/generate_keystore.sh
+
+      - name: Build App Bundle
+        run: |
+          cd flutter_app
+          flutter build appbundle --release
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: flutter_app/build/app/outputs/bundle/release/app-release.aab
+
+      - name: Upload keystore and key.properties
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-files
+          path: |
+            flutter_app/key.jks
+            flutter_app/key.properties
