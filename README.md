@@ -106,12 +106,148 @@ pip install -r requirements.txt
 
 ```powershell
 # اگر uvicorn در محیط مجازی نصب شده است، از این دستور استفاده کنید:
-.\.venv\Scripts\python.exe -m uvicorn mobile_api:app --reload
+.\.venv\Scripts\python.exe -m uvicorn mobile_api:app --reload --host 0.0.0.0 --port 8000
 ```
 
-4. اپ وب و API با هم از `http://127.0.0.1:8000/` در دسترس خواهند بود.
+یا از اسکریپت راه‌انداز استفاده کنید:
 
-### اجرای اپ وب حرفه‌ای
+```powershell
+.\start_backend.ps1
+```
+
+4. اپ وب از `http://127.0.0.1:8000/` در همان دستگاه قابل دسترسی است.
+
+> برای اجرای اپ موبایل روی دستگاه فیزیکی، backend باید روی همه اینترفیس‌ها (`0.0.0.0`) اجرا شود.
+> اگر دستگاه روی همان شبکه محلی نیست یا اتصال شبکه ناپایدار است، از فوروارد USB استفاده کنید:
+>
+> ```powershell
+> .\run_mobile_usb.ps1
+> ```
+
+## دسترسی از دستگاه‌های دیگر در شبکه (Troubleshooting)
+
+اگر از موبایل یا دستگاه دیگری در همان شبکه محلی می‌خواهید به API دسترسی داشته باشید، نکات زیر را دنبال کنید تا از خطاهایی مثل "Connection timed out" جلوگیری شود:
+
+- هنگام توسعه سرور را روی همه اینترفیس‌ها اجرا کنید (به جای 127.0.0.1):
+
+```powershell
+cd C:\Users\fsuhb\OneDrive\Desktop\SocialMediaRewards
+.\.venv\Scripts\python.exe -m uvicorn mobile_api:app --reload --host 0.0.0.0 --port 8000
+```
+
+- اگر از دستگاه Android متصل با USB استفاده می‌کنید (یا می‌خواهید از شبیه‌ساز استفاده کنید) از `adb reverse` استفاده کنید تا `127.0.0.1:8000` روی دستگاه به میزبان متصل شود:
+
+```powershell
+.\run_mobile_usb.ps1
+```
+
+- برای بررسی سریع از موبایل یا دستگاه دیگر در همان شبکه امتحان کنید:
+
+```bash
+curl http://<YOUR_PC_IP>:8000/api/v1/status
+# یا در مرورگر موبایل: http://<YOUR_PC_IP>:8000/api/v1/status
+```
+
+- اگر فایروال ویندوز مانع است، می‌توانید پورت را باز کنید (PowerShell با دسترسی Administrator):
+
+```powershell
+New-NetFirewallRule -DisplayName "SMR API 8000" -Direction Inbound -LocalPort 8000 -Protocol TCP -Action Allow
+```
+
+این نکات باید مشکل "Connection timed out" که ناشی از گوش نکردن سرور روی آدرس LAN یا بسته بودن پورت باشد را رفع کنند.
+
+## Release v0.1.0 (2026-06-16)
+
+This release includes a small but important connectivity improvement for mobile development:
+
+- API: Added connection logging to help diagnose network issues when devices/emulators cannot reach the backend.
+- Fallback: Mobile client now attempts `:8001` as a fallback when `:8000` is unreachable (useful for emulators and alternate dev ports).
+- Scripts: `start_backend.ps1` now reads the `PORT` environment variable so you can run the backend on alternate ports (example: `PORT=8001`).
+
+If you upgraded from an older local copy, run the backend on the desired port and point the mobile client accordingly or use USB reverse forwarding for Android emulators.
+
+## Webhook تلگرام (اختیاری)
+
+اگر می‌خواهید از polling استفاده نکنید و مشکل `409 Conflict` را کاهش دهید، می‌توانید ربات را با webhook اجرا کنید. برای این کار:
+
+1. `WEBHOOK_URL` را در `.env` تنظیم کنید.
+2. مقدار `USE_WEBHOOK=true` را فعال کنید.
+3. اگر نیاز به URL عمومی HTTPS دارید، می‌توانید `ngrok` را نصب کنید:
+
+```powershell
+.\install_ngrok.ps1
+```
+
+4. سپس از `WEBHOOK_URL=https://<your-ngrok-id>.ngrok-free.app` و `WEBHOOK_PATH=/telegram-webhook` استفاده کنید.
+
+> توجه: webhook فقط زمانی کار می‌کند که `WEBHOOK_URL` یک آدرس HTTPS معتبر باشد.
+
+## اجرای دائمی و خودبازیابی (Keep backend and bot always running)
+
+برای اینکه `mobile_api` و ربات تلگرام بصورت دائمی در پس‌زمینه اجرا شوند و در صورت کرش یا ری‌بوت سیستم دوباره بالا بیایند، چند اسکریپت PowerShell حرفه‌ای اضافه شده‌اند:
+
+- `run_backend_forever.ps1` — اجرای `uvicorn mobile_api:app` روی `0.0.0.0:8000` و ری‌استارت خودکار در صورت خروج غیرمنتظره. لاگ‌ها در `backend_forever.log` ذخیره می‌شوند.
+- `run_bot_forever.ps1` — اجرای `python main.py` همراه با ری‌استارت خودکار در صورت خطا. لاگ‌ها در `bot_forever.log` ذخیره می‌شوند.
+- `start_clean.ps1` — پاک کردن نمونه‌های قدیمی `main.py` و `uvicorn` که از این پروژه اجرا شده‌اند، سپس راه‌اندازی backend و bot runners به صورت تمیز.
+- `install_startup_task.ps1` — تلاش برای ایجاد Scheduled Task ویندوز `SMR Backend` و در صورت نداشتن دسترسی admin، ایجاد میانبر در پوشه Startup کاربر.
+- `install_bot_startup_task.ps1` — تلاش برای ایجاد Scheduled Task ویندوز `SMR Bot` و در صورت نداشتن دسترسی admin، ایجاد میانبر در پوشه Startup کاربر.
+- `start_all.ps1` — اجرای هم‌زمان بک‌اند و ربات در دو پنجره PowerShell جداگانه برای توسعه و تست سریع.
+- `remove_startup_tasks.ps1` — حذف Scheduled Taskها و همچنین میانبرهای fallback موجود در پوشه Startup کاربر.
+
+مراحل نصب و راه‌اندازی (اجرا با دسترسی ادمین برای نصب تسک‌ها):
+
+```powershell
+# به پوشه پروژه بروید
+cd C:\Users\fsuhb\OneDrive\Desktop\SocialMediaRewards
+
+# virtualenv را ایجاد یا فعال کنید
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# اجرای سریع backend و bot برای تست
+.\.venv\Scripts\python.exe -m uvicorn mobile_api:app --reload --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe main.py
+
+# اجرای هر دو سرویس در پنجره‌های جدید با ری‌استارت خودکار
+.\start_all.ps1
+
+# راه‌اندازی تمیز، با حذف نمونه‌های قدیمی و اجرای هر دو سرویس
+.\start_clean.ps1
+
+# نصب هم‌زمان تسک‌های راه‌اندازی برای بک‌اند و ربات
+Start-Process powershell -Verb runAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','.\install_startup_tasks.ps1'
+```
+
+> اگر گزینه `Run as administrator` در راست‌کلیک ظاهر نمی‌شود، PowerShell را از منوی Start باز کنید: دکمه ویندوز را بزنید، `powershell` را تایپ کنید، سپس روی `Windows PowerShell` راست‌کلیک و `Run as administrator` را انتخاب کنید.
+
+> اگر باز هم با `Access is denied` مواجه شدید، تسک‌های سطح سیستم ساخته نمی‌شوند و اسکریپت به صورت خودکار میانبرهای `run_backend_forever.bat` و `run_bot_forever.bat` را در پوشه Startup کاربر ایجاد می‌کند.
+
+> راه ساده‌تر: از فایل `run_elevated_install.bat` در پوشه پروژه استفاده کنید. روی آن راست‌کلیک کنید و `Run as administrator` را انتخاب کنید.
+
+برای حذف تسک‌ها:
+
+```powershell
+.\remove_startup_tasks.ps1
+```
+
+این روش برای استفاده روی ویندوز و اجرای حرفه‌ای پروژه مناسب است. اگر می‌خواهید راه‌اندازی سرور لینوکس یا سرویس ویندوز (`nssm`) نیز داشته باشید، می‌توانم آن را هم اضافه کنم.
+
+## انتشار وب‌اپ روی Vercel
+
+برای انتشار سریع `web_app` روی Vercel (حساب رایگان)، مراحل زیر را انجام دهید:
+
+1. در GitHub ریپوی خود را push کنید (یا یک مخزن جدید بسازید و push کنید).
+2. در Vercel وارد شوید و پروژه جدید بسازید که از مخزن GitHub شما استفاده کند. اگر می‌خواهید از GitHub Actions برای دیپلوی استفاده کنید، کلیدهای زیر را در Settings -> Secrets ریپو اضافه کنید:
+	- `VERCEL_TOKEN` — توکن API شخصی Vercel
+	- `VERCEL_ORG_ID` — شناسه سازمان در Vercel
+	- `VERCEL_PROJECT_ID` — شناسه پروژه در Vercel
+
+3. فایل `vercel.json` در ریشه پروژه قرار دارد که مسیر `web_app` را به عنوان منبع استاتیک استفاده می‌کند.
+
+4. پس از تنظیم Secrets، هر push به شاخه `main` باعث اجرای workflow `Deploy Web to Vercel` خواهد شد.
+
+اگر ترجیح می‌دهید من برایتان عملیات دیپلوی را اجرا یا کمک کنم تا secrets را آماده کنید، بگویید تا راهنمایی گام‌به‌گام بدهم.
 
 1. پس از اجرای سرور، مرورگر خود را باز کنید و آدرس زیر را وارد کنید:
 
