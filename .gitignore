@@ -1,11 +1,14 @@
 .env
 __pycache__/
+.pytest_cache/
 *.pyc
 *.pyo
 *.pyd
 *.env
 .venv/
+.qodo/
 bot.log
+bot_forever.log
 smr.db
 user_ids.json
 task_status.json
