@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -111,6 +111,7 @@ class UserProfileResponse(BaseModel):
     balance: int
     referrals: int
     language: str
+    display_name: Optional[str] = None
     referred_by: Optional[str]
     history_count: int
 
@@ -138,6 +139,12 @@ class TaskActionRequest(BaseModel):
     platform: str
 
 
+class RegisterRequest(BaseModel):
+    referrer_code: Optional[str] = None
+    display_name: Optional[str] = None
+    language: Optional[str] = None
+
+
 class UserStatsResponse(BaseModel):
     today_total: int
     weekly_total: int
@@ -151,8 +158,13 @@ def status() -> dict:
 
 
 @app.post("/api/v1/users/{user_id}/register", response_model=RegisterResponse)
-def register_user(user_id: int, referrer_code: Optional[str] = None) -> RegisterResponse:
-    code = storage.get_or_create_user_code(user_id, referrer_code)
+def register_user(user_id: int, request: RegisterRequest = Body(default_factory=RegisterRequest)) -> RegisterResponse:
+    code = storage.get_or_create_user_code(
+        user_id,
+        referrer_code=request.referrer_code,
+        display_name=request.display_name,
+        language=request.language,
+    )
     return RegisterResponse(user_id=user_id, code=code)
 
 
@@ -169,6 +181,7 @@ def get_user_profile(user_id: int) -> UserProfileResponse:
         balance=user.get("balance", 0),
         referrals=storage.count_referrals(user_id),
         language=user.get("language", "EN"),
+        display_name=user.get("display_name", ""),
         referred_by=user.get("referred_by", ""),
         history_count=len(user.get("history", [])),
     )
@@ -313,6 +326,10 @@ def set_user_language(user_id: int, request: LanguageRequest) -> dict:
 
 @app.post("/api/v1/users/{user_id}/tasks/open")
 def open_task_link(user_id: int, request: TaskActionRequest) -> dict:
+    users = storage.load_user_ids()
+    if str(user_id) not in users:
+        raise HTTPException(status_code=404, detail="User not found")
+
     platform = request.platform.upper()
     if not storage.is_valid_platform(platform):
         raise HTTPException(status_code=400, detail="Invalid platform")
@@ -328,6 +345,10 @@ def open_task_link(user_id: int, request: TaskActionRequest) -> dict:
 
 @app.post("/api/v1/users/{user_id}/tasks/complete")
 def complete_task(user_id: int, request: TaskActionRequest) -> dict:
+    users = storage.load_user_ids()
+    if str(user_id) not in users:
+        raise HTTPException(status_code=404, detail="User not found")
+
     platform = request.platform.upper()
     if not storage.is_valid_platform(platform):
         raise HTTPException(status_code=400, detail="Invalid platform")

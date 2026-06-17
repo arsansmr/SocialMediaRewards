@@ -15,6 +15,7 @@ ADMIN_IDS = set(
 
 USER_DATA_FILE = Path("user_ids.json")
 TASK_STATUS_FILE = Path("task_status.json")
+DATABASE_FILE = Path("smr.db")
 LOG_FILE = Path("bot.log")
 
 PLATFORMS = {
@@ -138,6 +139,7 @@ TRANSLATIONS = {
         "START_FIRST": "❌ ابتدا لطفاً /start را بزنید.",
         "INVITE_LINK_MESSAGE": "📩 لینک دعوت شما آماده است. می‌توانید این پیام را به دوستان خود فوروارد کنید:\n{link}",
         "INVITE_LINK_SENT": "✅ لینک دعوت شما در یک پیام جداگانه ارسال شد. لطفاً آن را برای دوستان خود فوروارد کنید.",
+        "REWARDS_TITLE": "🎁 پاداش‌های در دسترس:",
         "USER_INFO_TITLE": "👤 پنل اطلاعات کاربران به‌روز شده است:\n\n",
         "MESSAGE_RECEIVED": "پیام شما دریافت شد. یکی از دکمه‌های زیر را انتخاب کنید:",
         "ECHO_PROMPT": "برای استفاده از ربات، لطفاً /start را بزنید و یکی از دکمه‌ها را انتخاب کنید.",
@@ -260,6 +262,7 @@ TRANSLATIONS = {
         "START_FIRST": "❌ Please use /start first.",
         "INVITE_LINK_MESSAGE": "📩 Your invite link is ready. You can forward this message to your friends:\n{link}",
         "INVITE_LINK_SENT": "✅ Your invite link was sent in a separate message. Please forward it to your friends.",
+        "REWARDS_TITLE": "🎁 Available rewards:",
         "USER_INFO_TITLE": "👤 Updated user information panel:\n\n",
         "MESSAGE_RECEIVED": "Your message was received. Please choose one of the buttons below:",
         "ECHO_PROMPT": "To use the bot, please press /start and then choose one of the buttons.",
@@ -282,6 +285,7 @@ TRANSLATIONS = {
     },
     "UR": {
     "WELCOME_TITLE": "✨ SocialMediaRewards میں خوش آمدید!",
+    "REWARDS_TITLE": "🎁 دستیاب انعامات:",
     "WELCOME_BODY": "یہ وہ جگہ ہے جہاں آپ کی حقیقی محنت کو قدر ملتی ہے اور ہر دن آپ کو انعامات کے قریب لے جاتا ہے۔\nہماری محفوظ اور پیشہ ورانہ راہ پر اپنے پوائنٹس بڑھانے کے لیے ہمارے ساتھ رہیں۔",
     "START_TITLE": "🏁 {bot_name} شروع سیکشن میں خوش آمدید.",
     "START_BODY": "یہاں روزانہ پوائنٹس کمانے اور خصوصی انعامات حاصل کرنے کے مواقع موجود ہیں۔\nاس پیشہ ورانہ پروگرام میں شرکت کے ساتھ، ہر دن آپ کی کوشش کی قدر میں اضافہ ہوتا ہے۔",
@@ -403,6 +407,14 @@ TRANSLATIONS = {
     "TODAY_REWARD": "🔥 آج آپ کے رجسٹر شدہ پوائنٹس:\n• {total} SMR"
     },
 }
+
+# Webhook configuration (optional). When USE_WEBHOOK is true, the bot will run in
+# webhook mode and listen on WEBHOOK_PORT with path WEBHOOK_PATH. WEBHOOK_URL is
+# the public HTTPS base URL (e.g. from ngrok) and should NOT include the path.
+USE_WEBHOOK = os.getenv("USE_WEBHOOK", "false").lower() in ("1", "true", "yes")
+WEBHOOK_PORT = int(os.getenv("WEBHOOK_PORT", "8443"))
+WEBHOOK_PATH = os.getenv("WEBHOOK_PATH", "/telegram-webhook")
+WEBHOOK_URL = os.getenv("WEBHOOK_URL")
 
 TRANSACTION_TYPE_LABELS = {
     "FA": {"invite": "دعوت", "daily": "وظیفه روزانه", "manual": "سایر"},

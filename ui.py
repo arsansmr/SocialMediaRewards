@@ -58,7 +58,7 @@ def build_main_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
         ],
         [InlineKeyboardButton(t(user_id, "BUTTON_PROFILE"), callback_data="PROFILE")],
     ]
-    if __import__("storage").is_admin(user_id):
+    if is_admin(user_id):
         buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_USER_INFO"), callback_data="USER_INFO")])
         buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_VIEW_ALL_BALANCES"), callback_data="VIEW_ALL_BALANCES")])
         buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_BROADCAST"), callback_data="ADMIN_BROADCAST")])
@@ -106,7 +106,7 @@ def build_daily_tasks_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
                 check = "✔️ " if active else "⏳ "
             row.append(InlineKeyboardButton(f"{check}{icon} {label}", callback_data=f"TASK_PLATFORM_{key}"))
         buttons.append(row)
-    if __import__("storage").is_admin(user_id):
+    if is_admin(user_id):
         buttons.append([
             InlineKeyboardButton(t(user_id, "ADD_TASK"), callback_data="add_task")
         ])
@@ -181,9 +181,24 @@ def format_user_summary(user_id: int | None, show_balance: bool = False) -> str:
         code = data.get("code", "")
         if show_balance:
             balance = data.get("balance", 0)
-            lines.append(f"• {user_id_str} → {code} | موجودی: {balance} SMR")
+            lines.append(
+                t(
+                    user_id,
+                    "USER_SUMMARY_LINE_BALANCE",
+                    user_id=user_id_str,
+                    code=code,
+                    balance=balance,
+                )
+            )
         else:
-            lines.append(f"• {user_id_str} → {code}")
+            lines.append(
+                t(
+                    user_id,
+                    "USER_SUMMARY_LINE",
+                    user_id=user_id_str,
+                    code=code,
+                )
+            )
 
     return (
         t(user_id, "USER_SUMMARY_TITLE")

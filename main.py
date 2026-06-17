@@ -28,7 +28,4 @@ if __name__ == '__main__':
     try:
         main()
     finally:
-        try:
-            sock.close()
-        except Exception:
-            pass
+        sock.close()
