@@ -6,3 +6,6 @@ __pycache__/
 *.env
 .venv/
 bot.log
+smr.db
+user_ids.json
+task_status.json
