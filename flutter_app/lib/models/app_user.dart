@@ -25,16 +25,20 @@ class AppUser {
   });
 
   factory AppUser.fromProfile(UserProfile profile, List<PlatformTask> tasks) {
+    final displayName = profile.displayName?.trim();
+    final name = displayName?.isNotEmpty == true ? displayName! : profile.code;
+    final handleBase = profile.code.toLowerCase().replaceAll(RegExp(r"[^a-z0-9_]"), '');
     return AppUser(
-      name: profile.code,
-      handle:
-          '@${profile.code.toLowerCase().replaceAll(RegExp(r"[^a-z0-9_]"), '')}',
+      name: name,
+      handle: '@$handleBase',
       balance: profile.balance,
       referrals: profile.referrals,
       streak: 0,
       activeTasks: tasks.where((task) => task.active).length,
       referralCode: profile.code,
-      headline: 'Manage your reward tasks in one place.',
+      headline: profile.referredBy != null && profile.referredBy!.isNotEmpty
+          ? 'Joined with referral ${profile.referredBy}'
+          : 'Manage your reward tasks in one place.',
       referredBy: profile.referredBy,
     );
   }

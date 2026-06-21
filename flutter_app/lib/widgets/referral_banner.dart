@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
 
 class ReferralBanner extends StatelessWidget {
   final String code;
@@ -16,7 +17,7 @@ class ReferralBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [AppColors.primary, AppColors.secondary],
@@ -26,13 +27,13 @@ class ReferralBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withAlpha((0.18 * 255).round()),
+            color: AppColors.primary.withAlpha(46),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -40,25 +41,31 @@ class ReferralBanner extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .bodyLarge
-                  ?.copyWith(color: Colors.white.withAlpha((0.9 * 255).round()))),
-          const SizedBox(height: 10),
+                  ?.copyWith(color: Colors.white.withAlpha(230))),
+          const SizedBox(height: 8),
           Text(code,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
                   )),
-          const SizedBox(height: 16),
-          Text('Copy your code and share it with friends to earn $bonusPoints bonus points for each valid signup.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withAlpha((0.9 * 255).round()))),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
+          Text(
+              'Copy your code and share it with friends to earn $bonusPoints bonus points for each valid signup.',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: Colors.white.withAlpha(220))),
+          const SizedBox(height: 14),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.white,
               foregroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             ),
             onPressed: onCopy,
-            child: const Text('Copy referral code'),
+            child: const Text(AppStrings.referralBannerCopyButton),
           ),
         ],
       ),

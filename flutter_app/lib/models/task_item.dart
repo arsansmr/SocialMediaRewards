@@ -8,6 +8,7 @@ class TaskItem {
   final String description;
   final int rewardPoints;
   final IconData icon;
+  final String? platform;
   final TaskStatus status;
   final bool active;
   final bool opened;
@@ -19,6 +20,7 @@ class TaskItem {
     required this.description,
     required this.rewardPoints,
     required this.icon,
+    this.platform,
     required this.status,
     required this.active,
     required this.opened,
@@ -37,6 +39,7 @@ class TaskItem {
       description: description,
       rewardPoints: rewardPoints,
       icon: icon,
+      platform: platform,
       status: status ?? this.status,
       active: active ?? this.active,
       opened: opened ?? this.opened,

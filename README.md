@@ -46,12 +46,22 @@ pip install -r requirements.txt
 ```env
 BOT_TOKEN=your-telegram-bot-token
 BOT_USERNAME=SocialMediaRewards_bot
+API_KEY=your-api-key
 ADMIN_IDS=
+USE_WEBHOOK=false
+WEBHOOK_URL=https://yourdomain.example
+WEBHOOK_PORT=8443
+WEBHOOK_PATH=/telegram-webhook
 ```
 
 - `BOT_TOKEN`: توکن ربات تلگرام
 - `BOT_USERNAME`: نام کاربری ربات بدون @
+- `API_KEY`: کلید امنیتی برای دسترسی به API موبایل
 - `ADMIN_IDS`: شناسه‌های ادمین جدا شده با کاما
+- `USE_WEBHOOK`: اگر می‌خواهید webhook فعال شود، مقدار آن را `true` قرار دهید
+- `WEBHOOK_URL`: آدرس HTTPS عمومی برای webhook
+- `WEBHOOK_PORT`: پورت webhook
+- `WEBHOOK_PATH`: مسیر webhook
 
 ## اجرای ربات
 

@@ -1,0 +1,30 @@
+From 1a3ef6341546912da4721002457ff2e0a77e3f0b Mon Sep 17 00:00:00 2001
+From: repo-bot <devnull@example.com>
+Date: Tue, 16 Jun 2026 18:01:52 +0430
+Subject: [PATCH 2/2] scripts: make start_backend.ps1 read PORT env var
+ (default 8000)
+
+---
+ start_backend.ps1 | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 start_backend.ps1
+
+diff --git a/start_backend.ps1 b/start_backend.ps1
+new file mode 100644
+index 0000000..e02fce7
+--- /dev/null
++++ b/start_backend.ps1
+@@ -0,0 +1,10 @@
++#!/usr/bin/env pwsh
++Set-Location $PSScriptRoot
++if (-Not (Test-Path -Path '.\.venv\Scripts\python.exe')) {
++    Write-Error 'Virtual environment Python executable not found. Run `python -m venv .venv` first.'
++    exit 1
++}
++$port = $env:PORT
++if (-not $port) { $port = 8000 }
++Write-Host "Starting SocialMediaRewards backend on http://0.0.0.0:$port"
++.\.venv\Scripts\python.exe -m uvicorn mobile_api:app --reload --host 0.0.0.0 --port $port
+-- 
+2.54.0.windows.1
+

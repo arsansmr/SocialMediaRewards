@@ -23,7 +23,7 @@ def check_single_instance(port: int = 54321):
     return sock
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sock = check_single_instance()
     try:
         main()

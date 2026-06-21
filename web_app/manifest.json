@@ -6,6 +6,8 @@
   "background_color": "#100d28",
   "theme_color": "#5e35b1",
   "description": "اپ حرفه‌ای پاداش اجتماعی برای مدیریت وظایف و موجودی",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "https://via.placeholder.com/192.png?text=SMR",
@@ -15,6 +17,13 @@
     {
       "src": "https://via.placeholder.com/512.png?text=SMR",
       "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "https://via.placeholder.com/640x360.png?text=SocialMediaRewards",
+      "sizes": "640x360",
       "type": "image/png"
     }
   ]

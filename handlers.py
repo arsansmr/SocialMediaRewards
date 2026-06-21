@@ -63,7 +63,7 @@ async def profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     logger.info("User %s requested profile", user_id)
     if update.message:
         await update.message.reply_text(
-            format_user_profile(user_id) if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED"),
+            (format_user_profile(user_id) if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED")),
             reply_markup=build_main_keyboard(user_id),
         )
 
@@ -79,11 +79,27 @@ async def invite_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             + "\n\n"
             + t(user_id, "INVITE_LINK_MESSAGE", link=invite_link)
             + "\n\n"
-            + t(user_id, "INVITE_REWARD", balance=get_user_balance(user_id) if user_id is not None else 0),
-            reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton(t(user_id, "BUTTON_SEND_INVITE_LINK"), url=f"https://t.me/share/url?url={quote_plus(invite_link)}&text={quote_plus(t(user_id, 'INVITE_LINK_MESSAGE', link=invite_link))}")],
-                [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-            ]),
+            + t(
+                user_id,
+                "INVITE_REWARD",
+                balance=(get_user_balance(user_id) if user_id is not None else 0),
+            ),
+            reply_markup=InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_SEND_INVITE_LINK"),
+                            url=f"https://t.me/share/url?url={quote_plus(invite_link)}&text={quote_plus(t(user_id, 'INVITE_LINK_MESSAGE', link=invite_link))}",
+                        )
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_BACK_TO_MENU"),
+                            callback_data="BACK_TO_MENU",
+                        )
+                    ],
+                ]
+            ),
         )
 
 
@@ -104,7 +120,12 @@ async def tasks_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         balance = get_user_balance(user_id) if user_id is not None else 0
         if not is_admin(user_id) and balance < 30:
             await update.message.reply_text(
-                t(user_id, "DAILY_TASKS_BALANCE_REQUIRED", balance=balance, required=30),
+                t(
+                    user_id,
+                    "DAILY_TASKS_BALANCE_REQUIRED",
+                    balance=balance,
+                    required=30,
+                ),
                 reply_markup=build_main_keyboard(user_id),
             )
             return
@@ -119,7 +140,7 @@ async def rewards_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     logger.info("User %s requested rewards", user_id)
     if update.message:
         await update.message.reply_text(
-            t(user_id, "REWARDS_TITLE") if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED"),
+            (t(user_id, "REWARDS_TITLE") if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED")),
             reply_markup=build_main_keyboard(user_id),
         )
 
@@ -168,7 +189,12 @@ async def set_task_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         return
     set_task_for_platform(platform_key, link)
     await update.message.reply_text(
-        t(user_id, "TASK_ADDED_SUCCESS", platform=get_platform_label(platform_key, user_id), link=link),
+        t(
+            user_id,
+            "TASK_ADDED_SUCCESS",
+            platform=get_platform_label(platform_key, user_id),
+            link=link,
+        ),
         reply_markup=build_task_added_keyboard(user_id, platform_key),
     )
 
@@ -187,7 +213,11 @@ async def clear_task_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
     clear_task_for_platform(platform_key)
     await update.message.reply_text(
-        t(user_id, "TASK_DEACTIVATED", platform=get_platform_label(platform_key, user_id))
+        t(
+            user_id,
+            "TASK_DEACTIVATED",
+            platform=get_platform_label(platform_key, user_id),
+        )
     )
 
 
@@ -196,7 +226,10 @@ async def _reply_with_keyboard(query, message: str, keyboard) -> None:
 
 
 async def _reply_simple_message(query, message: str) -> None:
-    await query.edit_message_text(message, reply_markup=build_main_keyboard(query.from_user.id if query.from_user else None))
+    await query.edit_message_text(
+        message,
+        reply_markup=build_main_keyboard(query.from_user.id if query.from_user else None),
+    )
 
 
 async def _reply_no_access(query, user_id: int | None) -> None:
@@ -222,10 +255,22 @@ async def _send_invite_view(query, user_id: int | None) -> None:
         + t(user_id, "INVITE_LINK_MESSAGE", link=invite_link)
         + "\n\n"
         + t(user_id, "INVITE_REWARD", balance=balance),
-        InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(user_id, "BUTTON_SEND_INVITE_LINK"), url=invite_share_link)],
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-        ]),
+        InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_SEND_INVITE_LINK"),
+                        url=invite_share_link,
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_MENU"),
+                        callback_data="BACK_TO_MENU",
+                    )
+                ],
+            ]
+        ),
     )
 
 
@@ -234,9 +279,28 @@ async def _send_task_action_view(query, user_id: int | None, platform_key: str) 
     task_message = format_platform_task_message(platform_key, user_id)
     buttons = [[InlineKeyboardButton(t(user_id, "BUTTON_TASK_BACK"), callback_data="DAILY_TASKS")]]
     if status.get("active") and status.get("link"):
-        buttons.insert(0, [InlineKeyboardButton(t(user_id, "BUTTON_TASK_OPEN_LINK"), url=status.get("link"))])
-        buttons.insert(1, [InlineKeyboardButton(t(user_id, "BUTTON_TASK_MARK_OPENED"), callback_data=f"LINK_OPENED_{platform_key}")])
-        buttons.insert(2, [InlineKeyboardButton(t(user_id, "BUTTON_TASK_COMPLETE"), callback_data=f"COMPLETE_PLATFORM_{platform_key}")])
+        buttons.insert(
+            0,
+            [InlineKeyboardButton(t(user_id, "BUTTON_TASK_OPEN_LINK"), url=status.get("link"))],
+        )
+        buttons.insert(
+            1,
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_TASK_MARK_OPENED"),
+                    callback_data=f"LINK_OPENED_{platform_key}",
+                )
+            ],
+        )
+        buttons.insert(
+            2,
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_TASK_COMPLETE"),
+                    callback_data=f"COMPLETE_PLATFORM_{platform_key}",
+                )
+            ],
+        )
     await _reply_with_keyboard(query, task_message, InlineKeyboardMarkup(buttons))
 
 
@@ -269,7 +333,12 @@ async def _send_task_notification(query, user_id: int | None, platform_key: str)
     notification_text = (
         t(user_id, "TASK_NOTIFICATION_TITLE")
         + "\n\n"
-        + t(user_id, "TASK_NOTIFICATION_BODY", platform=get_platform_label(platform_key, user_id), link=link)
+        + t(
+            user_id,
+            "TASK_NOTIFICATION_BODY",
+            platform=get_platform_label(platform_key, user_id),
+            link=link,
+        )
     )
     failed = []
     for uid_str in users:
@@ -277,7 +346,12 @@ async def _send_task_notification(query, user_id: int | None, platform_key: str)
             await query.bot.send_message(chat_id=int(uid_str), text=notification_text)
         except Exception:
             failed.append(uid_str)
-    summary_message = t(user_id, "TASK_SEND_ALL_SUMMARY", sent=len(users) - len(failed), failed=len(failed))
+    summary_message = t(
+        user_id,
+        "TASK_SEND_ALL_SUMMARY",
+        sent=len(users) - len(failed),
+        failed=len(failed),
+    )
     await _reply_with_keyboard(query, summary_message, build_main_keyboard(user_id))
 
 
@@ -288,16 +362,32 @@ async def _handle_task_completion(query, user_id: int | None, platform_key: str)
         await _reply_with_keyboard(
             query,
             t(user_id, "TASK_NOT_ACTIVE"),
-            InlineKeyboardMarkup([
-                [InlineKeyboardButton(t(user_id, "BUTTON_TASK_BACK"), callback_data="DAILY_TASKS")],
-            ]),
+            InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_TASK_BACK"),
+                            callback_data="DAILY_TASKS",
+                        )
+                    ],
+                ]
+            ),
         )
         return
     if user_id is None:
         await _reply_simple_message(query, t(user_id, "START_FIRST"))
         return
     if has_completed_link(user_id, link):
-        await _reply_simple_message(query, t(user_id, "TASK_ALREADY_COMPLETED", icon="⚠️", label=get_platform_label(platform_key, user_id), link=link))
+        await _reply_simple_message(
+            query,
+            t(
+                user_id,
+                "TASK_ALREADY_COMPLETED",
+                icon="⚠️",
+                label=get_platform_label(platform_key, user_id),
+                link=link,
+            ),
+        )
         return
     balance = add_user_balance(
         user_id,
@@ -307,7 +397,15 @@ async def _handle_task_completion(query, user_id: int | None, platform_key: str)
         platform=platform_key,
         link=link,
     )
-    await _reply_simple_message(query, t(user_id, "TASK_CONFIRMED", platform=get_platform_label(platform_key, user_id), balance=balance))
+    await _reply_simple_message(
+        query,
+        t(
+            user_id,
+            "TASK_CONFIRMED",
+            platform=get_platform_label(platform_key, user_id),
+            balance=balance,
+        ),
+    )
 
 
 async def _handle_link_opened(query, user_id: int | None, platform_key: str) -> None:
@@ -320,16 +418,37 @@ async def _handle_link_opened(query, user_id: int | None, platform_key: str) -> 
         await _reply_simple_message(query, t(user_id, "START_FIRST"))
         return
     if has_completed_link(user_id, link):
-        await _reply_simple_message(query, t(user_id, "TASK_ALREADY_COMPLETED", icon="✅", label=get_platform_label(platform_key, user_id), link=link))
+        await _reply_simple_message(
+            query,
+            t(
+                user_id,
+                "TASK_ALREADY_COMPLETED",
+                icon="✅",
+                label=get_platform_label(platform_key, user_id),
+                link=link,
+            ),
+        )
         return
     mark_link_opened(user_id, link)
     await _reply_with_keyboard(
         query,
         t(user_id, "TASK_LINK_UPDATED"),
-        InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(user_id, "BUTTON_TASK_COMPLETE"), callback_data=f"COMPLETE_PLATFORM_{platform_key}")],
-            [InlineKeyboardButton(t(user_id, "BUTTON_TASK_BACK"), callback_data="DAILY_TASKS")],
-        ]),
+        InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_TASK_COMPLETE"),
+                        callback_data=f"COMPLETE_PLATFORM_{platform_key}",
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_TASK_BACK"),
+                        callback_data="DAILY_TASKS",
+                    )
+                ],
+            ]
+        ),
     )
 
 
@@ -337,10 +456,22 @@ async def _reply_admin_task_help(query, user_id: int | None, help_key: str) -> N
     await _reply_with_keyboard(
         query,
         t(user_id, help_key),
-        InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MANAGE_TASKS"), callback_data="MANAGE_TASKS")],
-            [InlineKeyboardButton(t(user_id, "BUTTON_TASK_BACK"), callback_data="DAILY_TASKS")],
-        ]),
+        InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_MANAGE_TASKS"),
+                        callback_data="MANAGE_TASKS",
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_TASK_BACK"),
+                        callback_data="DAILY_TASKS",
+                    )
+                ],
+            ]
+        ),
     )
 
 
@@ -348,25 +479,45 @@ async def _reply_balance_view(query, user_id: int | None) -> None:
     if is_admin(user_id):
         await _reply_with_keyboard(
             query,
-            t(user_id, "BALANCE_REPORT_HEADER")
-            + "\n"
-            + format_user_summary(user_id, show_balance=True),
-            InlineKeyboardMarkup([
-                [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_SCORE"), callback_data="SCORE")],
-                [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-            ]),
+            t(user_id, "BALANCE_REPORT_HEADER") + "\n" + format_user_summary(user_id, show_balance=True),
+            InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_BACK_TO_SCORE"),
+                            callback_data="SCORE",
+                        )
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_BACK_TO_MENU"),
+                            callback_data="BACK_TO_MENU",
+                        )
+                    ],
+                ]
+            ),
         )
         return
     balance = get_user_balance(user_id) if user_id is not None else 0
     await _reply_with_keyboard(
         query,
-        t(user_id, "BALANCE_YOUR", balance=balance)
-        + "\n\n"
-        + t(user_id, "BALANCE_INCREASE_INSTRUCTION"),
-        InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_SCORE"), callback_data="SCORE")],
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-        ]),
+        t(user_id, "BALANCE_YOUR", balance=balance) + "\n\n" + t(user_id, "BALANCE_INCREASE_INSTRUCTION"),
+        InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_SCORE"),
+                        callback_data="SCORE",
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_MENU"),
+                        callback_data="BACK_TO_MENU",
+                    )
+                ],
+            ]
+        ),
     )
 
 
@@ -400,28 +551,56 @@ async def _reply_transaction_summary(query, user_id: int | None, callback_data: 
     await _reply_with_keyboard(
         query,
         message,
-        InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_SCORE"), callback_data="SCORE")],
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-        ]),
+        InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_SCORE"),
+                        callback_data="SCORE",
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_MENU"),
+                        callback_data="BACK_TO_MENU",
+                    )
+                ],
+            ]
+        ),
     )
 
 
 async def _reply_profile(query, user_id: int | None) -> None:
     await _reply_with_keyboard(
         query,
-        format_user_profile(user_id) if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED"),
-        InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-            [InlineKeyboardButton(t(user_id, "BUTTON_INVITE_LINK"), callback_data="INVITE_LINK")],
-        ]),
+        (format_user_profile(user_id) if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED")),
+        InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_BACK_TO_MENU"),
+                        callback_data="BACK_TO_MENU",
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
+                        t(user_id, "BUTTON_INVITE_LINK"),
+                        callback_data="INVITE_LINK",
+                    )
+                ],
+            ]
+        ),
     )
 
 
 async def _reply_admin_user_overview(query, user_id: int | None) -> None:
     if not await _has_admin_access(query, user_id):
         return
-    await _reply_with_keyboard(query, t(user_id, "USER_INFO_TITLE") + format_user_summary(user_id), build_main_keyboard(user_id))
+    await _reply_with_keyboard(
+        query,
+        t(user_id, "USER_INFO_TITLE") + format_user_summary(user_id),
+        build_main_keyboard(user_id),
+    )
 
 
 async def _reply_total_balances(query, user_id: int | None) -> None:
@@ -429,7 +608,16 @@ async def _reply_total_balances(query, user_id: int | None) -> None:
         return
     users = load_user_ids()
     total_balance = sum(user.get("balance", 0) for user in users.values())
-    await _reply_with_keyboard(query, t(user_id, "TOTAL_USER_BALANCES", total=total_balance, count=len(users)), build_main_keyboard(user_id))
+    await _reply_with_keyboard(
+        query,
+        t(
+            user_id,
+            "TOTAL_USER_BALANCES",
+            total=total_balance,
+            count=len(users),
+        ),
+        build_main_keyboard(user_id),
+    )
 
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -443,7 +631,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
     if user_id in pending_add_task and not data.startswith("select_platform_"):
         pending_add_task.pop(user_id, None)
-    if user_id in pending_broadcast_messages and data not in {"ADMIN_BROADCAST", "ADMIN_BROADCAST_SEND"}:
+    if user_id in pending_broadcast_messages and data not in {
+        "ADMIN_BROADCAST",
+        "ADMIN_BROADCAST_SEND",
+    }:
         pending_broadcast_messages.pop(user_id, None)
 
     if data == "START":
@@ -466,15 +657,32 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if data == "DAILY_TASKS":
         balance = get_user_balance(user_id) if user_id is not None else 0
         if not is_admin(user_id) and balance < 30:
-            await _reply_with_keyboard(query, t(user_id, "DAILY_TASKS_BALANCE_REQUIRED", balance=balance, required=30), build_score_keyboard(user_id))
+            await _reply_with_keyboard(
+                query,
+                t(
+                    user_id,
+                    "DAILY_TASKS_BALANCE_REQUIRED",
+                    balance=balance,
+                    required=30,
+                ),
+                build_score_keyboard(user_id),
+            )
             return
-        await _reply_with_keyboard(query, t(user_id, "DAILY_TASKS_TITLE"), build_daily_tasks_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "DAILY_TASKS_TITLE"),
+            build_daily_tasks_keyboard(user_id),
+        )
         return
 
     if data == "add_task":
         if not await _has_admin_access(query, user_id):
             return
-        await _reply_with_keyboard(query, t(user_id, "SELECT_PLATFORM"), build_platform_selection_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "SELECT_PLATFORM"),
+            build_platform_selection_keyboard(user_id),
+        )
         return
 
     if data == "INVITE_LINK":
@@ -482,14 +690,26 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         return
 
     if data == "LANGUAGE":
-        await _reply_with_keyboard(query, t(user_id, "LANGUAGE_TITLE"), build_language_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "LANGUAGE_TITLE"),
+            build_language_keyboard(user_id),
+        )
         return
 
     if data in {"LANG_EN", "LANG_UR", "LANG_FA"}:
         if user_id is not None:
             language_code = data.split("_")[1]
             set_user_language(user_id, language_code)
-        await _reply_with_keyboard(query, t(user_id, "LANGUAGE_SELECTED", language=LANGUAGE_NAMES[data.split("_")[1]]), build_main_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(
+                user_id,
+                "LANGUAGE_SELECTED",
+                language=LANGUAGE_NAMES[data.split("_")[1]],
+            ),
+            build_main_keyboard(user_id),
+        )
         return
 
     if data.startswith("select_platform_"):
@@ -502,15 +722,32 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         pending_add_task[user_id] = platform
         await _reply_with_keyboard(
             query,
-            t(user_id, "ENTER_LINK", platform=get_platform_label(platform, user_id)),
-            InlineKeyboardMarkup([[InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")]]),
+            t(
+                user_id,
+                "ENTER_LINK",
+                platform=get_platform_label(platform, user_id),
+            ),
+            InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_BACK_TO_MENU"),
+                            callback_data="BACK_TO_MENU",
+                        )
+                    ]
+                ]
+            ),
         )
         return
 
     if data == "send_task_to_all_cancel":
         if not await _has_admin_access(query, user_id):
             return
-        await _reply_with_keyboard(query, t(user_id, "TASK_SEND_ALL_CANCELLED"), build_admin_task_management_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "TASK_SEND_ALL_CANCELLED"),
+            build_admin_task_management_keyboard(user_id),
+        )
         return
 
     if data.startswith("send_task_to_all_"):
@@ -526,7 +763,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if data == "MANAGE_TASKS":
         if not await _has_admin_access(query, user_id):
             return
-        await _reply_with_keyboard(query, format_admin_task_status_message(user_id), build_admin_task_management_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            format_admin_task_status_message(user_id),
+            build_admin_task_management_keyboard(user_id),
+        )
         return
 
     if data == "ADMIN_SET_TASK_LINK":
@@ -545,7 +786,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         if not await _has_admin_access(query, user_id):
             return
         pending_broadcast_messages[user_id] = None
-        await _reply_with_keyboard(query, t(user_id, "ADMIN_BROADCAST_HELP"), build_admin_broadcast_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "ADMIN_BROADCAST_HELP"),
+            build_admin_broadcast_keyboard(user_id),
+        )
         return
 
     if data == "ADMIN_BROADCAST_SEND":
@@ -553,7 +798,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             return
         message = pending_broadcast_messages.get(user_id)
         if not message:
-            await _reply_with_keyboard(query, t(user_id, "ADMIN_BROADCAST_NO_CONTENT"), build_admin_broadcast_keyboard(user_id))
+            await _reply_with_keyboard(
+                query,
+                t(user_id, "ADMIN_BROADCAST_NO_CONTENT"),
+                build_admin_broadcast_keyboard(user_id),
+            )
             return
         users = load_user_ids()
         if not users:
@@ -571,7 +820,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             except Exception:
                 failed.append(uid_str)
         success_count = len(users) - len(failed)
-        summary_message = t(user_id, "ADMIN_BROADCAST_SENT", sent=success_count, failed=len(failed))
+        summary_message = t(
+            user_id,
+            "ADMIN_BROADCAST_SENT",
+            sent=success_count,
+            failed=len(failed),
+        )
         pending_broadcast_messages.pop(user_id, None)
         await _reply_with_keyboard(query, summary_message, build_main_keyboard(user_id))
         return
@@ -580,7 +834,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         if not await _has_admin_access(query, user_id):
             return
         pending_broadcast_messages.pop(user_id, None)
-        await _reply_with_keyboard(query, t(user_id, "ADMIN_BROADCAST_CANCELLED"), build_admin_task_management_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "ADMIN_BROADCAST_CANCELLED"),
+            build_admin_task_management_keyboard(user_id),
+        )
         return
 
     if data.startswith("LINK_OPENED_"):
@@ -592,7 +850,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         return
 
     if data == "SHOW_HISTORY":
-        await _reply_with_keyboard(query, t(user_id, "SHOW_HISTORY_PROMPT"), build_history_filter_keyboard(user_id))
+        await _reply_with_keyboard(
+            query,
+            t(user_id, "SHOW_HISTORY_PROMPT"),
+            build_history_filter_keyboard(user_id),
+        )
         return
 
     if data == "HISTORY_FILTER_all":
@@ -619,7 +881,16 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         await _reply_with_keyboard(
             query,
             t(user_id, "DAILY_TASKS_COMPLETE"),
-            InlineKeyboardMarkup([[InlineKeyboardButton(t(user_id, "BUTTON_TASK_BACK"), callback_data="DAILY_TASKS")]]),
+            InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_TASK_BACK"),
+                            callback_data="DAILY_TASKS",
+                        )
+                    ]
+                ]
+            ),
         )
         return
 
@@ -644,7 +915,20 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         invite_link = f"https://t.me/{BOT_USERNAME}?start={code}"
         if user_id is not None and query.message:
             await query.message.reply_text(t(user_id, "INVITE_LINK_PREPARE") + "\n" + invite_link)
-            await _reply_with_keyboard(query, t(user_id, "INVITE_LINK_SENT"), InlineKeyboardMarkup([[InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")]]))
+            await _reply_with_keyboard(
+                query,
+                t(user_id, "INVITE_LINK_SENT"),
+                InlineKeyboardMarkup(
+                    [
+                        [
+                            InlineKeyboardButton(
+                                t(user_id, "BUTTON_BACK_TO_MENU"),
+                                callback_data="BACK_TO_MENU",
+                            )
+                        ]
+                    ]
+                ),
+            )
         else:
             await _reply_simple_message(query, t(user_id, "START_FIRST"))
         return
@@ -697,15 +981,27 @@ async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if not link.lower().startswith(("http://", "https://")):
             await update.message.reply_text(
                 t(user_id, "INVALID_LINK"),
-                reply_markup=InlineKeyboardMarkup([
-                    [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-                ]),
+                reply_markup=InlineKeyboardMarkup(
+                    [
+                        [
+                            InlineKeyboardButton(
+                                t(user_id, "BUTTON_BACK_TO_MENU"),
+                                callback_data="BACK_TO_MENU",
+                            )
+                        ],
+                    ]
+                ),
             )
             return
         set_task_for_platform(platform, link)
         pending_add_task.pop(user_id, None)
         await update.message.reply_text(
-            t(user_id, "TASK_ADDED_SUCCESS", platform=get_platform_label(platform, user_id), link=link),
+            t(
+                user_id,
+                "TASK_ADDED_SUCCESS",
+                platform=get_platform_label(platform, user_id),
+                link=link,
+            ),
             reply_markup=build_task_added_keyboard(user_id, platform),
         )
         return
@@ -715,7 +1011,15 @@ async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text(
             t(user_id, "START_TITLE", bot_name=BOT_USERNAME)
             + "\n"
-            + (t(user_id, "WELCOME_CODE", code=get_or_create_user_code(user_id)) if user_id is not None else "")
+            + (
+                t(
+                    user_id,
+                    "WELCOME_CODE",
+                    code=get_or_create_user_code(user_id),
+                )
+                if user_id is not None
+                else ""
+            )
             + t(user_id, "START_BODY"),
             reply_markup=build_main_keyboard(user_id),
         )
@@ -730,11 +1034,27 @@ async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text(
             t(user_id, "INVITE_TITLE")
             + "\n\n"
-            + t(user_id, "INVITE_LINK_MESSAGE", link=f"https://t.me/{BOT_USERNAME}?start={get_or_create_user_code(user_id) if user_id is not None else 'SMR-??????'}"),
-            reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton(t(user_id, "BUTTON_SEND_INVITE_LINK"), url=f"https://t.me/share/url?url={quote_plus(f'https://t.me/{BOT_USERNAME}?start={get_or_create_user_code(user_id) if user_id is not None else 'SMR-??????'}')}&text={quote_plus(t(user_id, 'INVITE_LINK_MESSAGE', link=f'https://t.me/{BOT_USERNAME}?start={get_or_create_user_code(user_id) if user_id is not None else 'SMR-??????'}'))}")],
-                [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-            ]),
+            + t(
+                user_id,
+                "INVITE_LINK_MESSAGE",
+                link=f"https://t.me/{BOT_USERNAME}?start={get_or_create_user_code(user_id) if user_id is not None else 'SMR-??????'}",
+            ),
+            reply_markup=InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_SEND_INVITE_LINK"),
+                            url=f"https://t.me/share/url?url={quote_plus(f'https://t.me/{BOT_USERNAME}?start={get_or_create_user_code(user_id) if user_id is not None else 'SMR-??????'}')}&text={quote_plus(t(user_id, 'INVITE_LINK_MESSAGE', link=f'https://t.me/{BOT_USERNAME}?start={get_or_create_user_code(user_id) if user_id is not None else 'SMR-??????'}'))}",
+                        )
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            t(user_id, "BUTTON_BACK_TO_MENU"),
+                            callback_data="BACK_TO_MENU",
+                        )
+                    ],
+                ]
+            ),
         )
         return
     if final_text in {"language", "lang"}:
@@ -747,7 +1067,12 @@ async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         balance = get_user_balance(user_id) if user_id is not None else 0
         if not is_admin(user_id) and balance < 30:
             await update.message.reply_text(
-                t(user_id, "DAILY_TASKS_BALANCE_REQUIRED", balance=balance, required=30),
+                t(
+                    user_id,
+                    "DAILY_TASKS_BALANCE_REQUIRED",
+                    balance=balance,
+                    required=30,
+                ),
                 reply_markup=build_main_keyboard(user_id),
             )
             return
@@ -764,7 +1089,7 @@ async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     if final_text == "profile":
         await update.message.reply_text(
-            format_user_profile(user_id) if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED"),
+            (format_user_profile(user_id) if user_id is not None else t(user_id, "PROFILE_NOT_REGISTERED")),
             reply_markup=build_main_keyboard(user_id),
         )
         return

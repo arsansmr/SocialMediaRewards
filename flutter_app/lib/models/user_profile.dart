@@ -4,6 +4,7 @@ class UserProfile {
   final int balance;
   final int referrals;
   final String language;
+  final String? displayName;
   final String? referredBy;
   final int historyCount;
 
@@ -13,6 +14,7 @@ class UserProfile {
     required this.balance,
     required this.referrals,
     required this.language,
+    required this.displayName,
     required this.referredBy,
     required this.historyCount,
   });
@@ -24,6 +26,7 @@ class UserProfile {
       balance: json['balance'] as int,
       referrals: json['referrals'] as int,
       language: json['language'] as String,
+      displayName: json['display_name'] as String?,
       referredBy: json['referred_by'] as String?,
       historyCount: json['history_count'] as int,
     );

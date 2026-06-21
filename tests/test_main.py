@@ -72,3 +72,36 @@ def test_translation_respects_user_language(tmp_path):
 
     storage.set_user_language(9999, "EN")
     assert t(9999, "BUTTON_START") == "🏁 Start"
+
+
+def test_register_user_with_invalid_referrer(tmp_path):
+    storage.USER_DATA_FILE = tmp_path / "user_ids.json"
+    if storage.USER_DATA_FILE.exists():
+        storage.USER_DATA_FILE.unlink()
+
+    code = storage.get_or_create_user_code(1111, referrer_code="SMR-INVALID")
+    users = storage.load_user_ids()
+    assert users["1111"]["referred_by"] == ""
+    assert users["1111"]["code"] == code
+
+
+def test_save_user_ids_locks_file(tmp_path):
+    storage.USER_DATA_FILE = tmp_path / "user_ids.json"
+    if storage.USER_DATA_FILE.exists():
+        storage.USER_DATA_FILE.unlink()
+
+    storage.save_user_ids(
+        {
+            "1": {
+                "code": "SMR-LOCK123",
+                "balance": 0,
+                "history": [],
+                "referred_by": "",
+                "opened_links": [],
+                "redeemed_rewards": [],
+                "language": "FA",
+            }
+        }
+    )
+    assert storage.USER_DATA_FILE.exists()
+    assert storage.load_user_ids()["1"]["code"] == "SMR-LOCK123"

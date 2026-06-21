@@ -15,6 +15,7 @@ const copyInviteCodeButton = document.getElementById('copy-invite-code');
 const loadProfileButton = document.getElementById('load-profile');
 const registerButton = document.getElementById('register-user');
 const refreshButton = document.getElementById('refresh-profile');
+const profileLanguageSelect = document.getElementById('profile-language');
 const installButton = document.getElementById('install-app');
 const downloadUrl = document.getElementById('download-url');
 const statsCard = document.getElementById('stats-card');
@@ -23,11 +24,14 @@ const statsWeek = document.getElementById('stats-week');
 const statsMonth = document.getElementById('stats-month');
 const statsHighest = document.getElementById('stats-highest');
 const inviteCodeText = document.getElementById('invite-code-text');
+const rewardsList = document.getElementById('rewards-list');
+const profileNameDisplay = document.getElementById('profile-name-display');
 const navButtons = document.querySelectorAll('.nav-button');
 const pagePanels = document.querySelectorAll('.page-panel');
 const welcomeCard = document.getElementById('welcome-card');
 
 let currentUserId = null;
+let currentBalance = 0;
 let deferredPrompt = null;
 
 navButtons.forEach((button) => {
@@ -43,13 +47,23 @@ if (startButton) {
   });
 }
 
+let messageTimeout = null;
 function showMessage(text, type = 'info') {
   messageEl.textContent = text;
+  messageEl.classList.remove('error', 'success', 'hidden');
   if (type === 'error') {
-    messageEl.style.color = '#fd7c7c';
-  } else {
-    messageEl.style.color = '#c8cbff';
+    messageEl.classList.add('error');
+  } else if (type === 'success') {
+    messageEl.classList.add('success');
   }
+  if (!text) {
+    messageEl.classList.add('hidden');
+    return;
+  }
+  clearTimeout(messageTimeout);
+  messageTimeout = setTimeout(() => {
+    messageEl.classList.add('hidden');
+  }, 4500);
 }
 
 window.addEventListener('beforeinstallprompt', (event) => {
@@ -79,7 +93,14 @@ if (installButton) {
 }
 
 function setStatus(text) {
-  statusEl.textContent = text;
+  if (statusEl) {
+    statusEl.textContent = text;
+  }
+}
+
+function updateOnlineStatus() {
+  const message = navigator.onLine ? 'اتصال اینترنت برقرار است.' : 'آفلاین: اتصال اینترنت قطع است.';
+  setStatus(message);
 }
 
 function setUserId(userId) {
@@ -89,6 +110,7 @@ function setUserId(userId) {
 }
 
 function showPage(page) {
+  showMessage('');
   pagePanels.forEach((panel) => {
     const pages = panel.dataset.page.split(' ');
     panel.classList.toggle('hidden', !pages.includes(page));
@@ -97,11 +119,14 @@ function showPage(page) {
     welcomeCard.classList.toggle('hidden', page !== 'welcome');
   }
   if (loginCard) {
-    loginCard.classList.toggle('hidden', page === 'gifts');
+    loginCard.classList.toggle('hidden', page !== 'welcome');
   }
   navButtons.forEach((button) => {
     button.classList.toggle('active', button.dataset.page === page);
   });
+  if (page === 'gifts' && currentUserId) {
+    loadRewards(currentUserId);
+  }
 }
 
 async function request(path, options = {}) {
@@ -125,10 +150,18 @@ async function registerUser(userId) {
   setStatus('در حال ثبت‌نام...');
   try {
     const referrer = referrerCodeInput.value.trim();
-    const registerUrl = referrer
-      ? `${apiBase}/users/${userId}/register?referrer_code=${encodeURIComponent(referrer)}`
-      : `${apiBase}/users/${userId}/register`;
-    await request(registerUrl, { method: 'POST' });
+    const displayName = document.getElementById('profile-name').value.trim();
+    const language = profileLanguageSelect?.value || 'FA';
+    const registerUrl = `${apiBase}/users/${userId}/register`;
+    await request(registerUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        referrer_code: referrer || undefined,
+        display_name: displayName || undefined,
+        language: language || undefined,
+      }),
+    });
     setUserId(userId);
     showMessage('ثبت‌نام با موفقیت انجام شد. اکنون می‌توانید پروفایل را بارگذاری کنید.');
     await loadProfile(userId);
@@ -143,11 +176,22 @@ async function loadProfile(userId) {
   try {
     const profile = await request(`${apiBase}/users/${userId}/profile`);
     setUserId(userId);
+    currentBalance = profile.balance;
     document.getElementById('profile-code').textContent = profile.code;
     document.getElementById('profile-balance').textContent = `${profile.balance} SMR`;
     document.getElementById('profile-referrals').textContent = profile.referrals;
     document.getElementById('profile-language').textContent = profile.language;
     document.getElementById('profile-referred').textContent = profile.referred_by || 'ندارد';
+    if (profileNameDisplay) {
+      profileNameDisplay.textContent = profile.display_name || 'ندارد';
+    }
+    const profileNameInput = document.getElementById('profile-name');
+    if (profileNameInput) {
+      profileNameInput.value = profile.display_name || '';
+    }
+    if (profileLanguageSelect) {
+      profileLanguageSelect.value = profile.language || 'FA';
+    }
     inviteCodeText.textContent = profile.code;
     profileCard.classList.remove('hidden');
     statsCard.classList.remove('hidden');
@@ -159,6 +203,7 @@ async function loadProfile(userId) {
     await loadStats(userId);
     await loadTasks(userId);
     await loadHistory(userId);
+    await loadRewards(userId);
   } catch (error) {
     if (error.message.includes('User not found')) {
       showMessage('کاربر پیدا نشد. برای ثبت‌نام روی دکمه ثبت‌نام بزنید.', 'error');
@@ -192,9 +237,22 @@ async function loadTasks(userId) {
       title.textContent = `${task.icon} ${task.label}`;
       card.appendChild(title);
 
-      const details = document.createElement('p');
-      details.textContent = `فعال: ${task.active ? 'بله' : 'خیر'} • باز شده: ${task.opened ? 'بله' : 'خیر'} • تکمیل: ${task.completed ? 'بله' : 'خیر'}`;
-      card.appendChild(details);
+      const statusRow = document.createElement('div');
+      statusRow.className = 'task-status';
+      const statuses = [
+        { text: task.active ? 'فعال' : 'غیرفعال', className: task.active ? 'active' : '' },
+        { text: task.opened ? 'باز شده' : 'باز نشده', className: task.opened ? 'opened' : '' },
+        { text: task.completed ? 'تکمیل شده' : 'در انتظار', className: task.completed ? 'completed' : '' },
+      ];
+      statuses.forEach((status) => {
+        const badge = document.createElement('span');
+        badge.textContent = status.text;
+        if (status.className) {
+          badge.classList.add(status.className);
+        }
+        statusRow.appendChild(badge);
+      });
+      card.appendChild(statusRow);
 
       if (task.link) {
         const link = document.createElement('a');
@@ -239,6 +297,7 @@ async function loadTasks(userId) {
           if (result.success) {
             showMessage('وظیفه با موفقیت ثبت شد.');
             await loadProfile(userId);
+            await loadTasks(userId);
           }
         } catch (error) {
           showMessage(error.message, 'error');
@@ -250,6 +309,75 @@ async function loadTasks(userId) {
     });
   } catch (error) {
     tasksList.textContent = 'خطا در دریافت وظایف.';
+    showMessage(error.message, 'error');
+  }
+}
+
+async function loadRewards(userId) {
+  if (!rewardsList) {
+    return;
+  }
+  rewardsList.innerHTML = '<div class="small-note">در حال بارگذاری جوایز...</div>';
+  try {
+    const rewards = await request(`${apiBase}/users/${userId}/rewards`);
+    if (!rewards || !rewards.rewards || rewards.rewards.length === 0) {
+      rewardsList.innerHTML = '<div class="small-note">هیچ جایزه‌ای برای نمایش وجود ندارد.</div>';
+      return;
+    }
+    rewardsList.innerHTML = '';
+    rewards.rewards.forEach((reward) => {
+      const card = document.createElement('article');
+      card.className = 'gift-card';
+
+      const icon = document.createElement('div');
+      icon.className = 'gift-icon';
+      icon.textContent = reward.title.charAt(0).toUpperCase();
+      card.appendChild(icon);
+
+      const title = document.createElement('h3');
+      title.textContent = reward.title;
+      card.appendChild(title);
+
+      const description = document.createElement('p');
+      description.textContent = reward.description;
+      card.appendChild(description);
+
+      const cost = document.createElement('span');
+      cost.textContent = `${reward.cost} SMR`;
+      card.appendChild(cost);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = reward.redeemed ? 'بازخرید شده' : 'بازخرید';
+      button.disabled = reward.redeemed || currentBalance < reward.cost;
+      button.className = reward.redeemed ? 'secondary' : 'primary';
+      button.addEventListener('click', async () => {
+        try {
+          await request(`${apiBase}/users/${userId}/rewards/redeem`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reward_id: reward.id }),
+          });
+          showMessage('پاداش با موفقیت بازخرید شد.', 'success');
+          await loadProfile(userId);
+          await loadRewards(userId);
+        } catch (error) {
+          showMessage(error.message, 'error');
+        }
+      });
+      card.appendChild(button);
+
+      if (!reward.redeemed && currentBalance < reward.cost) {
+        const note = document.createElement('div');
+        note.className = 'small-note';
+        note.textContent = 'اعتبار کافی ندارید.';
+        card.appendChild(note);
+      }
+
+      rewardsList.appendChild(card);
+    });
+  } catch (error) {
+    rewardsList.innerHTML = '<div class="small-note">خطا در بارگذاری جوایز.</div>';
     showMessage(error.message, 'error');
   }
 }
@@ -356,10 +484,26 @@ window.addEventListener('load', async () => {
     await loadProfile(savedId);
     showPage('dashboard');
   }
+  updateOnlineStatus();
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
   if (downloadUrl) {
     downloadUrl.textContent = window.location.origin;
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/service-worker.js');
+    navigator.serviceWorker
+      .register('/service-worker.js')
+      .then((registration) => {
+        if (registration.installing) {
+          console.log('Service worker installing');
+        } else if (registration.waiting) {
+          console.log('Service worker installed');
+        } else if (registration.active) {
+          console.log('Service worker active');
+        }
+      })
+      .catch(() => {
+        showMessage('ثبت سرویس‌ورکر با مشکل مواجه شد، اپ آفلاین ممکن است به صورت کامل کار نکند.', 'error');
+      });
   }
 });

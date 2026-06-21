@@ -18,7 +18,6 @@ from config import (
 )
 
 logger = logging.getLogger(__name__)
-_db_initialized = False
 _initialized_database_files: set[Path] = set()
 
 
@@ -72,17 +71,12 @@ def normalize_user_entry(entry: str | dict) -> dict:
 
 
 def initialize_database() -> None:
-    global _db_initialized
-    if _db_initialized:
-        return
-
     database_file = _get_database_file()
     if database_file in _initialized_database_files:
         return
 
     with _get_db_connection() as conn:
-        conn.executescript(
-            """
+        conn.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 user_id INTEGER PRIMARY KEY,
                 code TEXT UNIQUE,
@@ -124,8 +118,7 @@ def initialize_database() -> None:
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             );
-            """
-        )
+            """)
         for platform, status in DEFAULT_TASK_STATUS.items():
             conn.execute(
                 "INSERT OR IGNORE INTO task_status (platform, active, link) VALUES (?, ?, ?)",
@@ -186,9 +179,14 @@ def _migrate_legacy_json(conn: sqlite3.Connection) -> None:
                             int(record.get("amount", 0)),
                             record.get("reason", ""),
                             record.get("type", "manual"),
-                            record.get("timestamp", datetime.now().strftime("%Y-%m-%d %H:%M"))
-                            if not record.get("timestamp")
-                            else record.get("timestamp"),
+                            (
+                                record.get(
+                                    "timestamp",
+                                    datetime.now().strftime("%Y-%m-%d %H:%M"),
+                                )
+                                if not record.get("timestamp")
+                                else record.get("timestamp")
+                            ),
                             record.get("platform"),
                             record.get("link"),
                             record.get("reward_id"),
@@ -207,7 +205,11 @@ def _migrate_legacy_json(conn: sqlite3.Connection) -> None:
                     continue
                 conn.execute(
                     "INSERT OR REPLACE INTO task_status (platform, active, link) VALUES (?, ?, ?)",
-                    (platform, int(bool(data.get("active", False))), data.get("link", "")),
+                    (
+                        platform,
+                        int(bool(data.get("active", False))),
+                        data.get("link", ""),
+                    ),
                 )
             migrated = True
         except Exception as exc:
@@ -224,10 +226,32 @@ def _fetch_user(user_id: int) -> dict[str, Any] | None:
         if row is None:
             return None
         user = _dict_from_row(row)
-        user["opened_links"] = [r["link"] for r in conn.execute("SELECT link FROM opened_links WHERE user_id = ?", (user_id,))]
-        user["redeemed_rewards"] = [r["reward_id"] for r in conn.execute("SELECT reward_id FROM redeemed_rewards WHERE user_id = ?", (user_id,))]
-        user["history"] = [dict(r) for r in conn.execute("SELECT amount, reason, type, timestamp, platform, link, reward_id FROM history WHERE user_id = ? ORDER BY id DESC", (user_id,))]
+        user["opened_links"] = [
+            r["link"] for r in conn.execute("SELECT link FROM opened_links WHERE user_id = ?", (user_id,))
+        ]
+        user["redeemed_rewards"] = [
+            r["reward_id"]
+            for r in conn.execute(
+                "SELECT reward_id FROM redeemed_rewards WHERE user_id = ?",
+                (user_id,),
+            )
+        ]
+        user["history"] = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT amount, reason, type, timestamp, platform, link, reward_id FROM history WHERE user_id = ? ORDER BY id DESC",
+                (user_id,),
+            )
+        ]
         return user
+
+
+def get_user(user_id: int) -> dict[str, Any] | None:
+    return _fetch_user(user_id)
+
+
+def user_exists(user_id: int) -> bool:
+    return _fetch_user(user_id) is not None
 
 
 def _ensure_user_exists(user_id: int) -> None:
@@ -305,9 +329,14 @@ def save_user_ids(data: dict[str, dict]) -> None:
                         int(record.get("amount", 0)),
                         record.get("reason", ""),
                         record.get("type", "manual"),
-                        record.get("timestamp", datetime.now().strftime("%Y-%m-%d %H:%M"))
-                        if not record.get("timestamp")
-                        else record.get("timestamp"),
+                        (
+                            record.get(
+                                "timestamp",
+                                datetime.now().strftime("%Y-%m-%d %H:%M"),
+                            )
+                            if not record.get("timestamp")
+                            else record.get("timestamp")
+                        ),
                         record.get("platform"),
                         record.get("link"),
                         record.get("reward_id"),
@@ -317,15 +346,6 @@ def save_user_ids(data: dict[str, dict]) -> None:
 
 
 def load_user_ids() -> dict[str, dict]:
-    if USER_DATA_FILE.exists():
-        try:
-            with USER_DATA_FILE.open("r", encoding="utf-8") as file:
-                raw = json.load(file)
-            return {key: normalize_user_entry(value) for key, value in raw.items()}
-        except (json.JSONDecodeError, ValueError):
-            logger.warning("Invalid user data stored; loading fresh data.")
-            return {}
-
     initialize_database()
     with _get_db_connection() as conn:
         rows = conn.execute("SELECT * FROM users").fetchall()
@@ -333,9 +353,27 @@ def load_user_ids() -> dict[str, dict]:
         for row in rows:
             user_id = row["user_id"]
             user = _dict_from_row(row)
-            user["opened_links"] = [r["link"] for r in conn.execute("SELECT link FROM opened_links WHERE user_id = ?", (user_id,))]
-            user["redeemed_rewards"] = [r["reward_id"] for r in conn.execute("SELECT reward_id FROM redeemed_rewards WHERE user_id = ?", (user_id,))]
-            user["history"] = [dict(r) for r in conn.execute("SELECT amount, reason, type, timestamp, platform, link, reward_id FROM history WHERE user_id = ? ORDER BY id DESC", (user_id,))]
+            user["opened_links"] = [
+                r["link"]
+                for r in conn.execute(
+                    "SELECT link FROM opened_links WHERE user_id = ?",
+                    (user_id,),
+                )
+            ]
+            user["redeemed_rewards"] = [
+                r["reward_id"]
+                for r in conn.execute(
+                    "SELECT reward_id FROM redeemed_rewards WHERE user_id = ?",
+                    (user_id,),
+                )
+            ]
+            user["history"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT amount, reason, type, timestamp, platform, link, reward_id FROM history WHERE user_id = ? ORDER BY id DESC",
+                    (user_id,),
+                )
+            ]
             users[str(user_id)] = user
         return users
 
@@ -357,7 +395,12 @@ def find_user_id_by_code(code: str) -> int | None:
         return int(row["user_id"]) if row else None
 
 
-def get_or_create_user_code(user_id: int, referrer_code: str | None = None, display_name: str | None = None, language: str | None = None) -> str:
+def get_or_create_user_code(
+    user_id: int,
+    referrer_code: str | None = None,
+    display_name: str | None = None,
+    language: str | None = None,
+) -> str:
     initialize_database()
     existing_user = _fetch_user(user_id)
     if existing_user:
@@ -366,7 +409,11 @@ def get_or_create_user_code(user_id: int, referrer_code: str | None = None, disp
     existing_users = load_user_ids()
     if is_admin(user_id):
         admin_code = "SMR-001"
-        code = admin_code if all(value.get("code") != admin_code for value in existing_users.values()) else generate_random_code(existing_users)
+        code = (
+            admin_code
+            if all(value.get("code") != admin_code for value in existing_users.values())
+            else generate_random_code(existing_users)
+        )
     else:
         code = generate_random_code(existing_users)
 
@@ -393,21 +440,6 @@ def get_or_create_user_code(user_id: int, referrer_code: str | None = None, disp
 
 
 def load_task_status() -> dict[str, dict[str, str | bool]]:
-    if TASK_STATUS_FILE.exists():
-        try:
-            with TASK_STATUS_FILE.open("r", encoding="utf-8") as file:
-                raw = json.load(file)
-            return {
-                key: {
-                    "active": bool(value.get("active", False)),
-                    "link": value.get("link", ""),
-                }
-                for key, value in raw.items()
-            }
-        except (json.JSONDecodeError, ValueError):
-            logger.warning("Invalid task status data; using default values.")
-            return {key: value.copy() for key, value in DEFAULT_TASK_STATUS.items()}
-
     initialize_database()
     with _get_db_connection() as conn:
         rows = conn.execute("SELECT * FROM task_status").fetchall()
@@ -432,7 +464,11 @@ def save_task_status(data: dict[str, dict[str, str | bool]]) -> None:
         for platform, status in data.items():
             conn.execute(
                 "INSERT OR REPLACE INTO task_status (platform, active, link) VALUES (?, ?, ?)",
-                (platform, int(bool(status.get("active", False))), status.get("link", "")),
+                (
+                    platform,
+                    int(bool(status.get("active", False))),
+                    status.get("link", ""),
+                ),
             )
         conn.commit()
 
@@ -441,10 +477,14 @@ def has_opened_link(user_id: int, link: str) -> bool:
     if not link:
         return False
     initialize_database()
-    row = _get_db_connection().execute(
-        "SELECT 1 FROM opened_links WHERE user_id = ? AND link = ?",
-        (user_id, link),
-    ).fetchone()
+    row = (
+        _get_db_connection()
+        .execute(
+            "SELECT 1 FROM opened_links WHERE user_id = ? AND link = ?",
+            (user_id, link),
+        )
+        .fetchone()
+    )
     return row is not None
 
 
@@ -465,19 +505,27 @@ def has_completed_link(user_id: int, link: str) -> bool:
     if not link:
         return False
     initialize_database()
-    row = _get_db_connection().execute(
-        "SELECT 1 FROM history WHERE user_id = ? AND type = 'daily' AND link = ?",
-        (user_id, link),
-    ).fetchone()
+    row = (
+        _get_db_connection()
+        .execute(
+            "SELECT 1 FROM history WHERE user_id = ? AND type = 'daily' AND link = ?",
+            (user_id, link),
+        )
+        .fetchone()
+    )
     return row is not None
 
 
 def has_redeemed_reward(user_id: int, reward_id: str) -> bool:
     initialize_database()
-    row = _get_db_connection().execute(
-        "SELECT 1 FROM redeemed_rewards WHERE user_id = ? AND reward_id = ?",
-        (user_id, reward_id),
-    ).fetchone()
+    row = (
+        _get_db_connection()
+        .execute(
+            "SELECT 1 FROM redeemed_rewards WHERE user_id = ? AND reward_id = ?",
+            (user_id, reward_id),
+        )
+        .fetchone()
+    )
     return row is not None
 
 
@@ -517,7 +565,14 @@ def redeem_reward(user_id: int, reward_id: str, amount: int, reason: str = "Rede
         return int(new_balance)
 
 
-def add_user_balance(user_id: int, amount: int, reason: str = "تکمیل فعالیت", tx_type: str = "manual", platform: str | None = None, link: str | None = None) -> int:
+def add_user_balance(
+    user_id: int,
+    amount: int,
+    reason: str = "تکمیل فعالیت",
+    tx_type: str = "manual",
+    platform: str | None = None,
+    link: str | None = None,
+) -> int:
     initialize_database()
     _ensure_user_exists(user_id)
     with _get_db_connection() as conn:
@@ -540,6 +595,47 @@ def add_user_balance(user_id: int, amount: int, reason: str = "تکمیل فعا
         conn.commit()
         row = conn.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,)).fetchone()
         return int(row["balance"])
+
+
+def convert_points_to_mobile_credit(
+    user_id: int,
+    amount: int,
+    phone_number: str,
+    country: str,
+    operator: str,
+) -> int:
+    if amount <= 0:
+        raise ValueError("Amount must be greater than zero")
+
+    initialize_database()
+    _ensure_user_exists(user_id)
+    with _get_db_connection() as conn:
+        row = conn.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,)).fetchone()
+        if not row:
+            raise ValueError("User not found")
+        balance = int(row["balance"])
+        if balance < amount:
+            raise ValueError("Insufficient balance")
+
+        conn.execute(
+            "UPDATE users SET balance = balance - ? WHERE user_id = ?",
+            (amount, user_id),
+        )
+        conn.execute(
+            "INSERT INTO history (user_id, amount, reason, type, timestamp, platform, link) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                user_id,
+                -amount,
+                f"Mobile top-up to {phone_number} via {operator} in {country}",
+                "mobile_topup",
+                datetime.now().strftime("%Y-%m-%d %H:%M"),
+                operator,
+                phone_number,
+            ),
+        )
+        conn.commit()
+        new_balance = conn.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,)).fetchone()
+        return int(new_balance["balance"])
 
 
 def get_user_balance(user_id: int) -> int:
@@ -586,10 +682,14 @@ def count_referrals(user_id: int) -> int:
     if not user:
         return 0
     code = user.get("code", "")
-    row = _get_db_connection().execute(
-        "SELECT COUNT(1) as total FROM users WHERE referred_by = ?",
-        (code,),
-    ).fetchone()
+    row = (
+        _get_db_connection()
+        .execute(
+            "SELECT COUNT(1) as total FROM users WHERE referred_by = ?",
+            (code,),
+        )
+        .fetchone()
+    )
     return int(row["total"]) if row else 0
 
 

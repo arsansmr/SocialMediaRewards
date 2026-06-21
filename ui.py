@@ -10,7 +10,6 @@ from config import (
 )
 from storage import (
     count_referrals,
-    get_user_balance,
     get_user_language,
     has_completed_link,
     has_opened_link,
@@ -30,18 +29,50 @@ def t(user_id: int | None, key: str, **kwargs) -> str:
 
 
 def get_platform_label(platform_key: str, user_id: int | None = None) -> str:
-    return PLATFORM_LABELS.get(platform_key, {}).get(
-        get_user_language(user_id), platform_key
-    )
+    return PLATFORM_LABELS.get(platform_key, {}).get(get_user_language(user_id), platform_key)
 
 
 def build_score_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton(t(user_id, "BUTTON_HISTORY_ALL"), callback_data="SHOW_HISTORY"), InlineKeyboardButton(t(user_id, "BUTTON_VIEW_BALANCE"), callback_data="VIEW_BALANCE")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_MONTHLY_TOTAL"), callback_data="MONTHLY_TOTAL"), InlineKeyboardButton(t(user_id, "BUTTON_WEEKLY_TOTAL"), callback_data="WEEKLY_TOTAL")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_MOST_EARNED"), callback_data="MOST_EARNED"), InlineKeyboardButton(t(user_id, "BUTTON_TODAY_REWARD"), callback_data="TODAY_REWARD")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-    ])
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_HISTORY_ALL"),
+                    callback_data="SHOW_HISTORY",
+                ),
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_VIEW_BALANCE"),
+                    callback_data="VIEW_BALANCE",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_MONTHLY_TOTAL"),
+                    callback_data="MONTHLY_TOTAL",
+                ),
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_WEEKLY_TOTAL"),
+                    callback_data="WEEKLY_TOTAL",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_MOST_EARNED"),
+                    callback_data="MOST_EARNED",
+                ),
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_TODAY_REWARD"),
+                    callback_data="TODAY_REWARD",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_BACK_TO_MENU"),
+                    callback_data="BACK_TO_MENU",
+                )
+            ],
+        ]
+    )
 
 
 def build_main_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
@@ -60,29 +91,71 @@ def build_main_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
     ]
     if is_admin(user_id):
         buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_USER_INFO"), callback_data="USER_INFO")])
-        buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_VIEW_ALL_BALANCES"), callback_data="VIEW_ALL_BALANCES")])
-        buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_BROADCAST"), callback_data="ADMIN_BROADCAST")])
+        buttons.append(
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_VIEW_ALL_BALANCES"),
+                    callback_data="VIEW_ALL_BALANCES",
+                )
+            ]
+        )
+        buttons.append(
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_BROADCAST"),
+                    callback_data="ADMIN_BROADCAST",
+                )
+            ]
+        )
     return InlineKeyboardMarkup(buttons)
 
 
 def build_history_filter_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton(t(user_id, "BUTTON_HISTORY_ALL"), callback_data="HISTORY_FILTER_all")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_HISTORY_INVITE"), callback_data="HISTORY_FILTER_invite"), InlineKeyboardButton(t(user_id, "BUTTON_HISTORY_DAILY"), callback_data="HISTORY_FILTER_daily")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_HISTORY_MANUAL"), callback_data="HISTORY_FILTER_manual")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_SCORE"), callback_data="SCORE")],
-    ])
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_HISTORY_ALL"),
+                    callback_data="HISTORY_FILTER_all",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_HISTORY_INVITE"),
+                    callback_data="HISTORY_FILTER_invite",
+                ),
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_HISTORY_DAILY"),
+                    callback_data="HISTORY_FILTER_daily",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_HISTORY_MANUAL"),
+                    callback_data="HISTORY_FILTER_manual",
+                )
+            ],
+            [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_SCORE"), callback_data="SCORE")],
+        ]
+    )
 
 
 def build_language_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
+    return InlineKeyboardMarkup(
         [
-            InlineKeyboardButton(t(user_id, "LANGUAGE_EN_BUTTON"), callback_data="LANG_EN"),
-            InlineKeyboardButton(t(user_id, "LANGUAGE_UR_BUTTON"), callback_data="LANG_UR"),
-            InlineKeyboardButton(t(user_id, "LANGUAGE_FA_BUTTON"), callback_data="LANG_FA"),
-        ],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-    ])
+            [
+                InlineKeyboardButton(t(user_id, "LANGUAGE_EN_BUTTON"), callback_data="LANG_EN"),
+                InlineKeyboardButton(t(user_id, "LANGUAGE_UR_BUTTON"), callback_data="LANG_UR"),
+                InlineKeyboardButton(t(user_id, "LANGUAGE_FA_BUTTON"), callback_data="LANG_FA"),
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_BACK_TO_MENU"),
+                    callback_data="BACK_TO_MENU",
+                )
+            ],
+        ]
+    )
 
 
 def build_daily_tasks_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
@@ -104,20 +177,30 @@ def build_daily_tasks_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
                     check = "🔵 "
             else:
                 check = "✔️ " if active else "⏳ "
-            row.append(InlineKeyboardButton(f"{check}{icon} {label}", callback_data=f"TASK_PLATFORM_{key}"))
+            row.append(
+                InlineKeyboardButton(
+                    f"{check}{icon} {label}",
+                    callback_data=f"TASK_PLATFORM_{key}",
+                )
+            )
         buttons.append(row)
     if is_admin(user_id):
-        buttons.append([
-            InlineKeyboardButton(t(user_id, "ADD_TASK"), callback_data="add_task")
-        ])
-        buttons.append([
-            InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_SET_TASK_LINK"), callback_data="MANAGE_TASKS")
-        ])
+        buttons.append([InlineKeyboardButton(t(user_id, "ADD_TASK"), callback_data="add_task")])
+        buttons.append(
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_SET_TASK_LINK"),
+                    callback_data="MANAGE_TASKS",
+                )
+            ]
+        )
     buttons.append([InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")])
     return InlineKeyboardMarkup(buttons)
 
 
-def build_platform_selection_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
+def build_platform_selection_keyboard(
+    user_id: int | None,
+) -> InlineKeyboardMarkup:
     buttons = []
     platforms = list(PLATFORMS.items())
     for i in range(0, len(platforms), 2):
@@ -138,7 +221,13 @@ def format_platform_task_message(platform_key: str, user_id: int | None) -> str:
     label = get_platform_label(platform_key, user_id)
 
     if active and link and user_id is not None and has_completed_link(user_id, link):
-        return t(user_id, "TASK_ALREADY_COMPLETED", icon=icon, label=label, link=link)
+        return t(
+            user_id,
+            "TASK_ALREADY_COMPLETED",
+            icon=icon,
+            label=label,
+            link=link,
+        )
 
     if active and link:
         return t(user_id, "TASK_ACTIVE_WITH_LINK", icon=icon, label=label, link=link)
@@ -270,32 +359,101 @@ def format_user_history(user_id: int, tx_type: str | None = None) -> str:
 
     title = t(user_id, "HISTORY_TITLE")
     if tx_type:
-        title = t(user_id, "HISTORY_FILTER_TITLE", type=get_transaction_type_label(user_id, tx_type))
+        title = t(
+            user_id,
+            "HISTORY_FILTER_TITLE",
+            type=get_transaction_type_label(user_id, tx_type),
+        )
 
     return title + "\n" + "\n".join(lines)
 
 
 def build_task_added_keyboard(user_id: int | None, platform: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton(t(user_id, "BUTTON_SEND_TASK_TO_ALL"), callback_data=f"send_task_to_all_{platform}")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_SEND_TASK_TO_ALL_CANCEL"), callback_data="send_task_to_all_cancel")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-    ])
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_SEND_TASK_TO_ALL"),
+                    callback_data=f"send_task_to_all_{platform}",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_SEND_TASK_TO_ALL_CANCEL"),
+                    callback_data="send_task_to_all_cancel",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_BACK_TO_MENU"),
+                    callback_data="BACK_TO_MENU",
+                )
+            ],
+        ]
+    )
 
 
-def build_admin_task_management_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_SET_TASK_LINK"), callback_data="ADMIN_SET_TASK_LINK")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_CLEAR_TASK"), callback_data="ADMIN_CLEAR_TASK")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_BROADCAST"), callback_data="ADMIN_BROADCAST")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-    ])
+def build_admin_task_management_keyboard(
+    user_id: int | None,
+) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_SET_TASK_LINK"),
+                    callback_data="ADMIN_SET_TASK_LINK",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_CLEAR_TASK"),
+                    callback_data="ADMIN_CLEAR_TASK",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_BROADCAST"),
+                    callback_data="ADMIN_BROADCAST",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_BACK_TO_MENU"),
+                    callback_data="BACK_TO_MENU",
+                )
+            ],
+        ]
+    )
 
 
-def build_admin_broadcast_keyboard(user_id: int | None) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_BROADCAST_SEND"), callback_data="ADMIN_BROADCAST_SEND")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_ADMIN_BROADCAST_CANCEL"), callback_data="ADMIN_BROADCAST_CANCEL")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MANAGE_TASKS"), callback_data="MANAGE_TASKS")],
-        [InlineKeyboardButton(t(user_id, "BUTTON_BACK_TO_MENU"), callback_data="BACK_TO_MENU")],
-    ])
+def build_admin_broadcast_keyboard(
+    user_id: int | None,
+) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_BROADCAST_SEND"),
+                    callback_data="ADMIN_BROADCAST_SEND",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_ADMIN_BROADCAST_CANCEL"),
+                    callback_data="ADMIN_BROADCAST_CANCEL",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_BACK_TO_MANAGE_TASKS"),
+                    callback_data="MANAGE_TASKS",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    t(user_id, "BUTTON_BACK_TO_MENU"),
+                    callback_data="BACK_TO_MENU",
+                )
+            ],
+        ]
+    )

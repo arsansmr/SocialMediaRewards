@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <title>SocialMediaRewards</title>
   <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="https://via.placeholder.com/32.png?text=SMR" />
+  <link rel="apple-touch-icon" href="https://via.placeholder.com/192.png?text=SMR" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="stylesheet" href="/styles.css" />
   <meta name="theme-color" content="#5e35b1" />
 </head>
@@ -22,6 +26,8 @@
         <button id="install-app" class="secondary hidden">نصب اپ</button>
       </div>
     </header>
+
+    <div class="status" id="status">سیستم آماده است.</div>
 
     <nav class="nav-tabs">
       <button class="nav-button active" data-page="welcome">خوش آمدید</button>
@@ -43,7 +49,7 @@
       </div>
     </section>
 
-    <main>
+    <main class="main">
       <section class="card download-card">
         <h2>دانلود و نصب اپلیکیشن</h2>
         <p>برای اجرای اپلیکیشن روی موبایل، سرور را در سیستم خود اجرا کنید و سپس از مرورگر موبایل این آدرس را باز کنید:</p>
@@ -51,15 +57,34 @@
         <p class="small-note">اگر می‌خواهید از موبایل واقعی استفاده کنید، آدرس را با IP کامپیوتر خود در شبکه جایگزین کنید.</p>
       </section>
 
-      <section class="card" id="login-card" data-page="welcome">
-        <h2>ورود یا ثبت‌نام</h2>
+      <section class="card page-panel" id="login-card" data-page="welcome">
+        <h2>ورود یا ثبت‌نام حرفه‌ای</h2>
+        <p>برای استفاده از تمامی امکانات، لطفاً شناسه کاربر خود را وارد کنید یا اگر تازه وارد هستید، ثبت‌نام کنید.</p>
         <label for="user-id">شناسه کاربر</label>
         <input id="user-id" type="number" placeholder="مثلاً 12345" />
+        <label for="profile-name">نام نمایشی</label>
+        <input id="profile-name" type="text" placeholder="نام شما" />
+        <label for="profile-language">زبان</label>
+        <select id="profile-language" aria-label="انتخاب زبان">
+          <option value="FA">فارسی/دری</option>
+          <option value="EN">English</option>
+          <option value="UR">اردو</option>
+        </select>
         <label for="referrer-code">کد معرف (اختیاری)</label>
         <input id="referrer-code" type="text" placeholder="مثلاً SMR-AB12CD34" />
+        <div class="hint-row">
+          <div class="hint-item">
+            <strong>پروفایل حرفه‌ای</strong>
+            <span>نام نمایشی شما در سیستم ذخیره می‌شود و تجربه کاربری را شخصی می‌کند.</span>
+          </div>
+          <div class="hint-item">
+            <strong>کد معرف</strong>
+            <span>اگر از طرف دوستتان دعوت شده‌اید، این کد را وارد کنید تا پاداش دوطرفه بگیرید.</span>
+          </div>
+        </div>
         <div class="button-row">
-          <button id="load-profile">بارگذاری پروفایل</button>
-          <button id="register-user" class="secondary">ثبت‌نام</button>
+          <button id="load-profile" class="secondary">بارگذاری پروفایل</button>
+          <button id="register-user" class="primary">ثبت‌نام</button>
         </div>
       </section>
 
@@ -68,6 +93,7 @@
         <div class="profile-grid">
           <div>کد دعوت:</div><div id="profile-code">-</div>
           <div>کپی کد:</div><div><button id="copy-code" class="secondary small">کپی</button></div>
+          <div>نام نمایشی:</div><div id="profile-name-display">-</div>
           <div>موجودی:</div><div id="profile-balance">-</div>
           <div>دعوت‌های موفق:</div><div id="profile-referrals">-</div>
           <div>زبان:</div><div id="profile-language">-</div>
@@ -98,28 +124,8 @@
 
       <section class="card hidden page-panel" id="gifts-card" data-page="gifts">
         <h2>جوایز قابل بازخرید</h2>
-        <div class="gift-grid">
-          <article class="gift-card">
-            <div class="gift-icon">P</div>
-            <h3>PayPal</h3>
-            <p>بازخرید امتیاز به کیف پول PayPal.</p>
-            <span>650 SMR</span>
-            <button disabled>به زودی</button>
-          </article>
-          <article class="gift-card">
-            <div class="gift-icon">A</div>
-            <h3>Amazon</h3>
-            <p>کارت هدیه Amazon برای خرید آنلاین.</p>
-            <span>750 SMR</span>
-            <button disabled>به زودی</button>
-          </article>
-          <article class="gift-card">
-            <div class="gift-icon">N</div>
-            <h3>Netflix</h3>
-            <p>اشتراک Netflix را با امتیاز بازخرید کنید.</p>
-            <span>900 SMR</span>
-            <button disabled>به زودی</button>
-          </article>
+        <div id="rewards-list" class="gift-grid">
+          <div class="small-note">برای مشاهده و بازخرید جوایز، ابتدا پروفایل را بارگذاری کنید.</div>
         </div>
       </section>
 
@@ -139,7 +145,7 @@
       </section>
     </main>
 
-    <div class="message" id="message"></div>
+    <div class="message hidden" id="message"></div>
   </div>
 
   <script src="/app.js"></script>

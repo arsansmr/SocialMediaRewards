@@ -7,23 +7,53 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:social_media_rewards/models/app_user.dart';
+import 'package:social_media_rewards/providers/app_provider.dart';
+import 'package:social_media_rewards/screens/home_screen.dart';
 
-import 'package:social_media_rewards/main.dart';
+class TestAppProvider extends AppProvider {
+  TestAppProvider() {
+    initialized = true;
+    isLoading = false;
+    userId = 1;
+    user = const AppUser(
+      name: 'Test User',
+      handle: '@testuser',
+      balance: 1200,
+      referrals: 2,
+      streak: 4,
+      activeTasks: 3,
+      referralCode: 'TEST-123',
+      headline: 'Enjoy rewards and referrals with a pro dashboard.',
+      referredBy: null,
+    );
+    tasks = const [];
+    rewards = const [];
+    referrals = const [];
+    history = const [];
+  }
+
+  @override
+  Future<void> initialize() async {
+    // Skip initialization during tests.
+  }
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const SocialMediaRewardsApp());
+  testWidgets('Home screen loads with user data', (WidgetTester tester) async {
+    final fakeProvider = TestAppProvider();
 
-    // Verify that the home screen opens and the app title is visible.
-    expect(find.text('Social Media Rewards'), findsOneWidget);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppProvider>.value(
+        value: fakeProvider,
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Welcome back, Test User'), findsOneWidget);
+    expect(find.text('Enjoy rewards and referrals with a pro dashboard.'), findsOneWidget);
   });
 }

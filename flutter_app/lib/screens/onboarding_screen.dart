@@ -8,101 +8,117 @@ class OnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 24),
-              Text(
-                AppStrings.onboardingTitle,
-                style: Theme.of(context)
-                    .textTheme
-                    .displaySmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                AppStrings.onboardingSubtitle,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyLarge
-                    ?.copyWith(height: 1.6),
-              ),
-              const SizedBox(height: 28),
-              Expanded(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      right: -40,
-                      top: 40,
-                      child: Container(
-                        width: 180,
-                        height: 180,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: -30,
-                      bottom: 40,
-                      child: Container(
-                        width: 140,
-                        height: 140,
-                        decoration: BoxDecoration(
-                          color: AppColors.secondary
-                              .withAlpha((0.16 * 255).round()),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    const Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.stacked_line_chart,
-                            size: 86, color: AppColors.primary),
-                        SizedBox(height: 22),
-                        Text(
-                          'Create social impact with reward-ready actions designed for busy creators.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 18, height: 1.5),
-                        ),
-                        SizedBox(height: 30),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 18,
-                          runSpacing: 18,
-                          children: [
-                            _FeatureBadge(
-                                icon: Icons.share, label: 'Social tasks'),
-                            _FeatureBadge(
-                                icon: Icons.card_giftcard,
-                                label: 'Exclusive rewards'),
-                            _FeatureBadge(
-                                icon: Icons.people, label: 'Referral bonuses'),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, '/login'),
-                  child: const Text(AppStrings.getStarted),
-                ),
-              ),
-              const SizedBox(height: 24),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.backgroundGradientStart,
+              AppColors.primary,
+              AppColors.backgroundGradientEnd,
             ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Column(
+              children: [
+                const SizedBox(height: 20),
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha((0.16 * 255).round()),
+                        borderRadius: BorderRadius.circular(32),
+                        border: Border.all(color: Colors.white24),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color.fromRGBO(0, 0, 0, 0.14),
+                            blurRadius: 28,
+                            offset: Offset(0, 16),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 140,
+                            height: 140,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(34),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF7D4DFF), Color(0xFF8D5CFF)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.card_giftcard,
+                                color: Colors.white,
+                                size: 66,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          Text(
+                            AppStrings.onboardingTitle,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .displaySmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            AppStrings.onboardingSubtitle,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge
+                                ?.copyWith(height: 1.6, color: Colors.white70),
+                          ),
+                          const SizedBox(height: 24),
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _OnboardingDot(active: true),
+                              SizedBox(width: 8),
+                              _OnboardingDot(active: false),
+                              SizedBox(width: 8),
+                              _OnboardingDot(active: false),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pushReplacementNamed(context, '/signup'),
+                    child: const Text(AppStrings.getStarted),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
           ),
         ),
       ),
@@ -110,34 +126,18 @@ class OnboardingScreen extends StatelessWidget {
   }
 }
 
-class _FeatureBadge extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _FeatureBadge({required this.icon, required this.label});
+class _OnboardingDot extends StatelessWidget {
+  final bool active;
+  const _OnboardingDot({required this.active});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      width: active ? 14 : 10,
+      height: active ? 14 : 10,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.04 * 255).round()),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: AppColors.primary),
-          const SizedBox(width: 10),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
+        color: active ? Colors.white : Colors.white54,
+        borderRadius: BorderRadius.circular(10),
       ),
     );
   }

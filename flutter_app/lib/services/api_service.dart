@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:io' show Platform;
 import 'package:http/http.dart' as http;
 import '../models/user_profile.dart';
@@ -10,6 +11,16 @@ import '../models/referral_offer.dart';
 class ApiService {
   static const String _envBaseUrl =
       String.fromEnvironment('API_BASE_URL', defaultValue: '');
+  static const String _envApiKey =
+      String.fromEnvironment('API_KEY', defaultValue: '');
+  static const String _apiKeyHeader = 'X-API-Key';
+
+  static Map<String, String> get _defaultAuthHeaders {
+    if (_envApiKey.isNotEmpty) {
+      return {_apiKeyHeader: _envApiKey};
+    }
+    return const {};
+  }
 
   static List<String> get _baseUrlCandidates {
     if (_envBaseUrl.isNotEmpty) {
@@ -47,11 +58,15 @@ class ApiService {
       attempted.add(base);
       final uri = Uri.parse('$base$path');
       try {
-        // debug print to help diagnose connection refusals on devices/emulators
-        print('[ApiService] Trying $uri');
+        final mergedHeaders = {
+          ..._defaultAuthHeaders,
+          if (headers != null) ...headers,
+        };
+        // debug log to help diagnose connection refusals on devices/emulators
+        developer.log('[ApiService] Trying $uri', name: 'ApiService');
         final request = method == 'GET'
-            ? http.get(uri, headers: headers)
-            : http.post(uri, headers: headers, body: body);
+            ? http.get(uri, headers: mergedHeaders)
+            : http.post(uri, headers: mergedHeaders, body: body);
 
         final response = await request.timeout(timeout);
         if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -169,6 +184,31 @@ class ApiService {
         (body is Map && body['redeemed'] != true)) {
       throw Exception(
           body['detail'] ?? body['message'] ?? 'Failed to redeem reward');
+    }
+    return body['balance'] as int;
+  }
+
+  static Future<int> convertPointsToMobileCredit(
+    int userId,
+    int amount,
+    String phoneNumber,
+    String country,
+    String operator,
+  ) async {
+    final response = await _request(
+      'POST',
+      '/users/$userId/mobile-topup',
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'amount': amount,
+        'phone_number': phoneNumber,
+        'country': country,
+        'operator': operator,
+      }),
+    );
+    final body = jsonDecode(response.body);
+    if (response.statusCode != 200) {
+      throw Exception(body['detail'] ?? body['message'] ?? 'Failed to convert points to mobile credit');
     }
     return body['balance'] as int;
   }
